@@ -2,6 +2,7 @@ package com.MHM.MultiHotelManagement.serviceimplement;
 
 import com.MHM.MultiHotelManagement.dto.mapper.PaymentMapper;
 import com.MHM.MultiHotelManagement.dto.request.PaymentRequestDTO;
+import com.MHM.MultiHotelManagement.dto.response.CommissionResponseDTO;
 import com.MHM.MultiHotelManagement.dto.response.PaymentResponseDTO;
 import com.MHM.MultiHotelManagement.entity.Booking;
 import com.MHM.MultiHotelManagement.entity.ExtraService;
@@ -174,12 +175,36 @@ public class PaymentServiceImpl implements PaymentService {
                 log.error("Payment notification failed for payment {}: {}", saved.getId(), e.getMessage(), e);
             }
 
+//            // Auto-create commission from successful payment
+//            try {
+//                commissionService.createForPayment(saved, null);
+//                log.info("Commission created for payment {}", saved.getId());
+//                auditTrailService.logAction("COMMISSION_CREATED", "Commission", saved.getId(),
+//                        "Commission auto-created for payment " + saved.getId(), "SYSTEM");
+//            } catch (Exception e) {
+//                log.error("Commission creation failed for payment {}: {}", saved.getId(), e.getMessage(), e);
+//            }
             // Auto-create commission from successful payment
             try {
-                commissionService.createForPayment(saved, null);
+                CommissionResponseDTO commission = commissionService.createForPayment(saved, null);
                 log.info("Commission created for payment {}", saved.getId());
                 auditTrailService.logAction("COMMISSION_CREATED", "Commission", saved.getId(),
                         "Commission auto-created for payment " + saved.getId(), "SYSTEM");
+
+                // Credit owner's net earnings (after commission cut) to their wallet
+                if (commission != null && commission.getHotelOwnerEarnings() != null
+                        && commission.getHotelOwnerEarnings().compareTo(BigDecimal.ZERO) > 0
+                        && booking.getHotel() != null && booking.getHotel().getOwner() != null
+                        && booking.getHotel().getOwner().getUser() != null) {
+                    Long ownerUserId = booking.getHotel().getOwner().getUser().getId();
+                    walletService.credit(
+                            ownerUserId,
+                            commission.getHotelOwnerEarnings(),
+                            "Earnings from Booking #" + booking.getId() + " (Payment ID: " + saved.getId() + ")",
+                            booking.getId()
+                    );
+                    log.info("Owner wallet credited for payment {}", saved.getId());
+                }
             } catch (Exception e) {
                 log.error("Commission creation failed for payment {}: {}", saved.getId(), e.getMessage(), e);
             }

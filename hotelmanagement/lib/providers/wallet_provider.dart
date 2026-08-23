@@ -34,4 +34,32 @@ class WalletProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<bool> creditWallet(int userId, double amount, String note) async {
+    try {
+      await _dioClient.post('${ApiEndpoints.apiPrefix}/wallets/credit', data: {
+        'userId': userId,
+        'amount': amount,
+        'note': note,
+      });
+      await fetchUserWallet(userId);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> debitWallet(int userId, double amount, String note) async {
+    try {
+      await _dioClient.post('${ApiEndpoints.apiPrefix}/wallets/debit', data: {
+        'userId': userId,
+        'amount': amount,
+        'note': note,
+      });
+      await fetchUserWallet(userId);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 }

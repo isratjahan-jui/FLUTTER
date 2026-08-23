@@ -4,7 +4,6 @@ import '../core/api/dio_client.dart';
 import '../core/api/api_endpoints.dart';
 import '../models/owner_models.dart';
 import '../models/hotel_models.dart';
-import '../models/room_models.dart';
 import '../models/booking_models.dart';
 import 'dart:io';
 
@@ -139,6 +138,55 @@ class OwnerProvider with ChangeNotifier {
       _error = 'Failed to add room';
       _isLoading = false;
       notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> updateHotel(int id, Map<String, dynamic> data) async {
+    try {
+      await _dioClient.put('${ApiEndpoints.hotels}/$id', data: data);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> deleteHotel(int id) async {
+    try {
+      await _dioClient.delete('${ApiEndpoints.hotels}/$id');
+      _ownerHotels.removeWhere((h) => h.id == id);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> updateRoom(int id, Map<String, dynamic> data) async {
+    try {
+      await _dioClient.put('${ApiEndpoints.rooms}/$id', data: data);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> deleteRoom(int id) async {
+    try {
+      await _dioClient.delete('${ApiEndpoints.rooms}/$id');
+      notifyListeners();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> toggleRoomAvailability(int roomId, bool isAvailable) async {
+    try {
+      final status = isAvailable ? 'AVAILABLE' : 'MAINTENANCE';
+      await _dioClient.patch('${ApiEndpoints.rooms}/$roomId/availability', data: status);
+      return true;
+    } catch (e) {
       return false;
     }
   }

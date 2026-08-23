@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/admin_provider.dart';
 import '../../providers/notification_provider.dart';
+import '../../providers/support_provider.dart';
 import 'package:go_router/go_router.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
@@ -18,6 +19,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AdminProvider>().fetchGlobalStats();
+      context.read<SupportProvider>().fetchStats();
       final auth = context.read<AuthProvider>();
       if (auth.isAuthenticated) {
         context.read<NotificationProvider>().subscribeToNotifications(auth.user!.id);
@@ -70,8 +72,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     childAspectRatio: 1.3,
                     children: [
                       _buildStatCard('Total Hotels', stats?.totalHotels.toString() ?? '0', Icons.hotel, Colors.blue),
-                      _buildStatCard('Pending Approvals', stats?.pendingHotels.toString() ?? '0', Icons.pending_actions, Colors.orange),
                       _buildStatCard('Total Users', stats?.totalUsers.toString() ?? '0', Icons.people, Colors.green),
+                      _buildStatCard('Support Tickets', context.watch<SupportProvider>().stats['total']?.toString() ?? '0', Icons.help, Colors.orange),
                       _buildStatCard('Commission (BDT)', stats?.totalCommission.toString() ?? '0', Icons.account_balance_wallet, Colors.purple),
                     ],
                   ),
@@ -108,6 +110,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   Widget _buildToolList(BuildContext context) {
     return Column(
       children: [
+        _buildToolTile(context, 'Platform Analytics', Icons.analytics, Colors.purple, '/admin/reports'),
+        _buildToolTile(context, 'Financial Management', Icons.account_balance, Colors.green, '/admin/finance'),
+        _buildToolTile(context, 'Receipt Lookup', Icons.search, Colors.teal, '/admin/receipt-lookup'),
+        _buildToolTile(context, 'Send Notifications', Icons.broadcast_on_personal, Colors.red, '/admin/broadcast'),
         _buildToolTile(context, 'Pending Hotel Approvals', Icons.approval, Colors.orange, '/admin/pending-hotels'),
         _buildToolTile(context, 'Review Moderation', Icons.rate_review, Colors.blue, '/admin/reviews'),
         _buildToolTile(context, 'User Management', Icons.manage_accounts, Colors.green, '/admin/users'),
@@ -121,7 +127,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: color.withOpacity(0.1),
+          backgroundColor: color.withValues(alpha: 0.1),
           child: Icon(icon, color: color),
         ),
         title: Text(title),

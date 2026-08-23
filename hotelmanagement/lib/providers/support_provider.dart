@@ -108,4 +108,32 @@ class SupportProvider with ChangeNotifier {
       debugPrint('Error updating ticket status: $e');
     }
   }
+
+  Future<void> assignTicket(int ticketId, int agentId) async {
+    try {
+      await _dioClient.put('${ApiEndpoints.apiPrefix}/support/$ticketId/assign/$agentId');
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error assigning ticket: $e');
+    }
+  }
+
+  Future<void> escalateTicket(int ticketId) async {
+    try {
+      await _dioClient.put('${ApiEndpoints.apiPrefix}/support/$ticketId/escalate');
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error escalating ticket: $e');
+    }
+  }
+
+  Future<void> fetchStats() async {
+    try {
+      final response = await _dioClient.get('${ApiEndpoints.apiPrefix}/support/stats');
+      _stats = response.data;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error fetching support stats: $e');
+    }
+  }
 }

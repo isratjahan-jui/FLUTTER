@@ -6,6 +6,7 @@ import '../../providers/owner_provider.dart';
 import '../../providers/wallet_provider.dart';
 import '../../providers/commission_provider.dart';
 import '../../providers/notification_provider.dart';
+import '../../providers/receipt_provider.dart';
 import 'package:go_router/go_router.dart';
 
 class OwnerDashboardScreen extends StatefulWidget {
@@ -26,6 +27,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
       if (ownerId != null) {
         context.read<OwnerProvider>().fetchDashboardStats(ownerId);
         context.read<CommissionProvider>().fetchOwnerCommissions(ownerId);
+        context.read<ReceiptProvider>().fetchHotelReceipts(ownerId);
       }
       if (userId != null) {
         context.read<WalletProvider>().fetchUserWallet(userId);
@@ -90,6 +92,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     final stats = provider.stats;
     final wallet = context.watch<WalletProvider>().wallet;
     final totalCommission = context.watch<CommissionProvider>().totalCommission;
+    final receipts = context.watch<ReceiptProvider>().receipts;
     
     return GridView.count(
       crossAxisCount: 2,
@@ -100,9 +103,9 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
       childAspectRatio: 1.5,
       children: [
         _buildStatCard('Wallet Balance', 'BDT ${wallet?.balance ?? 0}', Icons.account_balance_wallet, Colors.purple),
-        _buildStatCard('Commission Paid', 'BDT $totalCommission', Icons.percent, Colors.redAccent),
+        _buildStatCard('Receipts', receipts.length.toString(), Icons.receipt, Colors.green),
         _buildStatCard('Total Bookings', stats?.totalBookings.toString() ?? '0', Icons.book, Colors.blue),
-        _buildStatCard('Active Rooms', stats?.activeRooms.toString() ?? '0', Icons.room, Colors.orange),
+        _buildStatCard('Commission Paid', 'BDT $totalCommission', Icons.percent, Colors.redAccent),
       ],
     );
   }
@@ -172,7 +175,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
         children: [
           CircleAvatar(
             radius: 28,
-            backgroundColor: Colors.blue.withOpacity(0.1),
+            backgroundColor: Colors.blue.withValues(alpha: 0.1),
             child: Icon(icon, color: Colors.blue),
           ),
           const SizedBox(height: 8),

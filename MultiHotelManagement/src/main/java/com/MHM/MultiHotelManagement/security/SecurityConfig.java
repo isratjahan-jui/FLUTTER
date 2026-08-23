@@ -229,6 +229,8 @@ public class SecurityConfig {
         strict.setExposedHeaders(List.of("Authorization"));
         source.registerCorsConfiguration("/**", strict); // must stay last
 
+
+        
         return source;
     }
 }

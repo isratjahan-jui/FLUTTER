@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:io';
 import 'package:dio/dio.dart';
 import '../core/api/dio_client.dart';
 import '../core/api/api_endpoints.dart';
@@ -122,5 +123,67 @@ class AuthProvider with ChangeNotifier {
     _token = null;
     await _storage.clearAll();
     notifyListeners();
+  }
+
+  // Auth Extensions
+  Future<bool> forgotPassword(String email) async {
+    try {
+      await _dioClient.post(ApiEndpoints.forgotPassword, data: {'email': email});
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> resetPassword(String token, String newPassword) async {
+    try {
+      await _dioClient.post(ApiEndpoints.resetPassword, data: {'token': token, 'newPassword': newPassword});
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> changePassword(String oldPassword, String newPassword) async {
+    try {
+      await _dioClient.post(ApiEndpoints.changePassword, data: {'oldPassword': oldPassword, 'newPassword': newPassword});
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> verifyEmail(String token) async {
+    try {
+      await _dioClient.get(ApiEndpoints.verifyEmail, queryParameters: {'token': token});
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> updateProfile(String name, String phone, File? image) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      FormData formData = FormData.fromMap({
+        'name': name,
+        'phone': phone,
+        if (image != null)
+          'image': await MultipartFile.fromFile(image.path, filename: 'profile.jpg'),
+      });
+      
+      final response = await _dioClient.postMultipart('${ApiEndpoints.apiPrefix}/users/profile/update', formData);
+      _user = User.fromJson(response.data);
+      await _storage.saveUser(_user!.toJson());
+      
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
   }
 }

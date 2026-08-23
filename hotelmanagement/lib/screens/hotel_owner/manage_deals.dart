@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/deals_provider.dart';
-import '../../models/deal_model.dart';
 
 class ManageDealsScreen extends StatefulWidget {
   final int hotelId;

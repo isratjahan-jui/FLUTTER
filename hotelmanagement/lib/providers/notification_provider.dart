@@ -110,4 +110,22 @@ class NotificationProvider with ChangeNotifier {
       platformDetails,
     );
   }
+
+  Future<bool> broadcastNotification(String title, String message) async {
+    try {
+      await _dioClient.post('${ApiEndpoints.apiPrefix}/notifications/broadcast', data: {'title': title, 'message': message});
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> promotionalNotification(String title, String message) async {
+    try {
+      await _dioClient.post('${ApiEndpoints.apiPrefix}/notifications/promotional', data: {'title': title, 'message': message});
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 }

@@ -74,7 +74,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: _selectedRole,
+                initialValue: _selectedRole,
                 items: const [
                   DropdownMenuItem(value: 'CUSTOMER', child: Text('Customer')),
                   DropdownMenuItem(value: 'HOTEL_OWNER', child: Text('Hotel Owner')),

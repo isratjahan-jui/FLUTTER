@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 import '../core/api/dio_client.dart';
 import '../core/api/api_endpoints.dart';
 import '../models/booking_models.dart';
-import '../models/room_models.dart';
 
 class BookingProvider with ChangeNotifier {
   final DioClient _dioClient = DioClient();
@@ -88,6 +86,82 @@ class BookingProvider with ChangeNotifier {
       return response.data['gatewayUrl']; // Backend should return the SSLCommerz URL
     } catch (e) {
       return null;
+    }
+  }
+
+  // Booking Lifecycle Extensions
+  Future<bool> onlineCheckin(int bookingId, dynamic formData) async {
+    try {
+      await _dioClient.postMultipart(ApiEndpoints.onlineCheckin(bookingId), formData);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> expressCheckout(int bookingId) async {
+    try {
+      await _dioClient.post('${ApiEndpoints.bookings}/$bookingId/express-checkout');
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> markNoShow(int bookingId) async {
+    try {
+      await _dioClient.post('${ApiEndpoints.bookings}/$bookingId/no-show');
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> addExtraCharges(int bookingId, double amount, String note) async {
+    try {
+      await _dioClient.patch('${ApiEndpoints.bookings}/$bookingId/extra-charges', data: {'amount': amount, 'note': note});
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> cancelBooking(int bookingId) async {
+    try {
+      await _dioClient.post('${ApiEndpoints.bookings}/$bookingId/cancel');
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> rebook(int bookingId, DateTime checkIn, DateTime checkOut) async {
+    try {
+      await _dioClient.post('${ApiEndpoints.bookings}/$bookingId/rebook', data: {
+        'checkInDate': checkIn.toIso8601String(),
+        'checkOutDate': checkOut.toIso8601String(),
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> cancelFoodItem(int bookingId, int foodItemId) async {
+    try {
+      await _dioClient.put('${ApiEndpoints.bookings}/$bookingId/food-items/cancel', data: {'foodItemId': foodItemId});
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> refundPayment(int bookingId) async {
+    try {
+      await _dioClient.post('${ApiEndpoints.payments}/$bookingId/refund');
+      return true;
+    } catch (e) {
+      return false;
     }
   }
 }

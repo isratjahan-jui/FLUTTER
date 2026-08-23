@@ -39,7 +39,7 @@ class _SupportCenterScreenState extends State<SupportCenterScreen> {
               TextField(controller: _subjectController, decoration: const InputDecoration(labelText: 'Subject')),
               TextField(controller: _messageController, decoration: const InputDecoration(labelText: 'Message'), maxLines: 3),
               DropdownButtonFormField<String>(
-                value: _priority,
+                initialValue: _priority,
                 items: ['LOW', 'MEDIUM', 'HIGH', 'URGENT'].map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
                 onChanged: (v) => _priority = v!,
                 decoration: const InputDecoration(labelText: 'Priority'),
@@ -58,6 +58,7 @@ class _SupportCenterScreenState extends State<SupportCenterScreen> {
                 priority: _priority,
                 customerId: auth.user!.id,
               );
+              if (!context.mounted) return;
               Navigator.pop(context);
             },
             child: const Text('Submit'),

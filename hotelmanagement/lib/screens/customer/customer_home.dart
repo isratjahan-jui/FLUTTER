@@ -64,6 +64,10 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             onPressed: () => context.push('/support'),
           ),
           IconButton(
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => context.push('/profile'),
+          ),
+          IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () => context.read<AuthProvider>().logout(),
           ),
@@ -92,6 +96,10 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             decoration: InputDecoration(
               hintText: 'Search by hotel name or city...',
               prefixIcon: const Icon(Icons.search),
+              suffixIcon: IconButton(
+                icon: const Icon(Icons.map_outlined),
+                onPressed: () => context.push('/location-browse'),
+              ),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(30)),
             ),
           ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/invoice_provider.dart';
-import 'package:intl/intl.dart';
 
 class InvoiceViewerScreen extends StatefulWidget {
   final int bookingId;
@@ -20,7 +19,7 @@ class _InvoiceViewerScreenState extends State<InvoiceViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final invoiceProvider = context.watch<InvoiceProvider>();
+    context.watch<InvoiceProvider>();
     // For simplicity, let's find the invoice from the list or fetch it
     // In a real app, you'd have GET /api/invoices/booking/{id}
     

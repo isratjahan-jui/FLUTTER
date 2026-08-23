@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../providers/hotel_provider.dart';
-import '../../widgets/hotel_card.dart'; // Maybe just use image from here
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/api/api_endpoints.dart';
 import '../../providers/facility_provider.dart';

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/extra_service_provider.dart';
-import '../../models/extra_service_model.dart';
 
 class ManageExtraServicesScreen extends StatefulWidget {
   final int hotelId;
@@ -47,6 +46,7 @@ class _ManageExtraServicesScreenState extends State<ManageExtraServicesScreen> {
                 description: _descController.text,
                 hotelId: widget.hotelId,
               );
+              if (!context.mounted) return;
               Navigator.pop(context);
             },
             child: const Text('Add'),

@@ -44,6 +44,7 @@ class _ManageGalleryScreenState extends State<ManageGalleryScreen> {
       _selectedCategory,
     );
     if (success) {
+      if (!context.mounted) return;
       setState(() => _pickedImages.clear());
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Gallery updated!')));
     }
@@ -63,7 +64,7 @@ class _ManageGalleryScreenState extends State<ManageGalleryScreen> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    value: _selectedCategory,
+                    initialValue: _selectedCategory,
                     items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
                     onChanged: (v) => setState(() => _selectedCategory = v!),
                     decoration: const InputDecoration(labelText: 'Category'),

@@ -59,7 +59,7 @@ class _AddRoomScreenState extends State<AddRoomScreen> {
           child: Column(
             children: [
               DropdownButtonFormField<Hotel>(
-                value: _selectedHotel,
+                initialValue: _selectedHotel,
                 hint: const Text('Select Hotel'),
                 items: ownerProvider.ownerHotels.map((h) {
                   return DropdownMenuItem(value: h, child: Text(h.name));
@@ -87,7 +87,7 @@ class _AddRoomScreenState extends State<AddRoomScreen> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: _selectedType,
+                initialValue: _selectedType,
                 items: const [
                   DropdownMenuItem(value: 'SINGLE', child: Text('Single')),
                   DropdownMenuItem(value: 'DOUBLE', child: Text('Double')),

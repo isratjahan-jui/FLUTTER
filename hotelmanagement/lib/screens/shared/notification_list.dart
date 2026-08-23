@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/notification_provider.dart';
 import 'package:intl/intl.dart';
-import 'package:go_router/go_router.dart';
 
 class NotificationListScreen extends StatefulWidget {
   const NotificationListScreen({super.key});
@@ -48,7 +47,7 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
                           Text(DateFormat('MMM dd, hh:mm a').format(n.createdAt), style: const TextStyle(fontSize: 10, color: Colors.grey)),
                         ],
                       ),
-                      tileColor: n.isRead ? null : Colors.blue.withOpacity(0.05),
+                      tileColor: n.isRead ? null : Colors.blue.withValues(alpha: 0.05),
                       onTap: () {
                         notificationProvider.markAsRead(n.id);
                         _handleNavigation(context, n);

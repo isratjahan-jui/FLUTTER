@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 import '../core/api/dio_client.dart';
 import '../core/api/api_endpoints.dart';
 import '../models/hotel_models.dart';

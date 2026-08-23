@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/facility_provider.dart';
-import '../../models/hotel_models.dart';
 
 class ManageFacilitiesScreen extends StatefulWidget {
   final int hotelId;
@@ -17,7 +16,6 @@ class _ManageFacilitiesScreenState extends State<ManageFacilitiesScreen> {
     'Air Conditioning', 'Room Service', 'Spa', 'Laundry'
   ];
   
-  List<int> _selectedFacilityIds = []; // This would usually come from a master list in backend
 
   @override
   void initState() {

@@ -35,12 +35,51 @@ class _TicketDetailsScreenState extends State<TicketDetailsScreen> {
     if (success) _messageController.clear();
   }
 
+  void _showAssignDialog() {
+    final _agentIdController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Assign to Agent'),
+        content: TextField(
+          controller: _agentIdController,
+          decoration: const InputDecoration(labelText: 'Agent ID'),
+          keyboardType: TextInputType.number,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () async {
+              await context.read<SupportProvider>().assignTicket(widget.ticketId, int.parse(_agentIdController.text));
+              if (!context.mounted) return;
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ticket assigned!')));
+            },
+            child: const Text('Assign'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final supportProvider = context.watch<SupportProvider>();
+    final auth = context.watch<AuthProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Support Chat')),
+      appBar: AppBar(
+        title: const Text('Support Chat'),
+        actions: [
+          if (auth.user?.role.name == 'ADMIN')
+            IconButton(icon: const Icon(Icons.person_add), onPressed: _showAssignDialog),
+          if (auth.user?.role.name == 'ADMIN' || auth.user?.role.name == 'HOTEL_OWNER')
+            IconButton(
+              icon: const Icon(Icons.priority_high),
+              onPressed: () => context.read<SupportProvider>().escalateTicket(widget.ticketId),
+            ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(

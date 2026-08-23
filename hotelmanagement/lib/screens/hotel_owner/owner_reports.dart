@@ -39,7 +39,7 @@ class _OwnerReportsScreenState extends State<OwnerReportsScreen> {
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: DropdownButtonFormField<String>(
-              value: _selectedType,
+              initialValue: _selectedType,
               items: _reportTypes.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
               onChanged: (v) {
                 setState(() => _selectedType = v!);

@@ -47,12 +47,52 @@ class _OwnerHotelsScreenState extends State<OwnerHotelsScreen> {
                   itemCount: ownerProvider.ownerHotels.length,
                   itemBuilder: (context, index) {
                     final hotel = ownerProvider.ownerHotels[index];
-                    return HotelCard(
-                      hotel: hotel,
-                      onTap: () {
-                        // Navigate to room management for this hotel
-                        context.push('/owner/hotel-rooms', extra: hotel);
-                      },
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      child: Column(
+                        children: [
+                          HotelCard(
+                            hotel: hotel,
+                            onTap: () => context.push('/owner/hotel-rooms', extra: hotel),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                TextButton.icon(
+                                  icon: const Icon(Icons.edit, size: 18),
+                                  label: const Text('Edit'),
+                                  onPressed: () {
+                                    // Navigate to edit hotel
+                                  },
+                                ),
+                                TextButton.icon(
+                                  icon: const Icon(Icons.event_available, size: 18),
+                                  label: const Text('Availability'),
+                                  onPressed: () => context.push('/owner/manage-room-availability/${hotel.id}'),
+                                ),
+                                TextButton.icon(
+                                  icon: const Icon(Icons.delete, size: 18, color: Colors.red),
+                                  label: const Text('Delete', style: TextStyle(color: Colors.red)),
+                                  onPressed: () => ownerProvider.deleteHotel(hotel.id),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Wrap(
+                              spacing: 10,
+                              children: [
+                                ActionChip(label: const Text('Gallery'), onPressed: () => context.push('/owner/manage-gallery/${hotel.id}')),
+                                ActionChip(label: const Text('Facilities'), onPressed: () => context.push('/owner/manage-facilities/${hotel.id}')),
+                                ActionChip(label: const Text('Food Menu'), onPressed: () => context.push('/owner/manage-food/${hotel.id}')),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     );
                   },
                 ),

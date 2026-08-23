@@ -20,6 +20,9 @@ import 'providers/commission_provider.dart';
 import 'providers/report_provider.dart';
 import 'providers/notification_provider.dart';
 import 'providers/support_provider.dart';
+import 'providers/location_provider.dart';
+import 'providers/audit_provider.dart';
+import 'providers/review_provider.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,6 +48,9 @@ void main() {
         ChangeNotifierProvider(create: (_) => ReportProvider()),
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
         ChangeNotifierProvider(create: (_) => SupportProvider()),
+        ChangeNotifierProvider(create: (_) => LocationProvider()),
+        ChangeNotifierProvider(create: (_) => AuditProvider()),
+        ChangeNotifierProvider(create: (_) => ReviewProvider()),
       ],
       child: const MyApp(),
     ),

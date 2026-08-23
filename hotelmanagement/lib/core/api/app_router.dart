@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
@@ -32,6 +31,18 @@ import '../../screens/customer/invoice_viewer.dart';
 import '../../screens/customer/support_center.dart';
 import '../../screens/shared/notification_list.dart';
 import '../../screens/shared/ticket_details.dart';
+import '../../screens/shared/profile_screen.dart';
+import '../../screens/customer/location_browse.dart';
+import '../../screens/customer/online_checkin.dart';
+import '../../screens/admin/manage_locations.dart';
+import '../../screens/admin/audit_logs.dart';
+import '../../screens/admin/platform_reports.dart';
+import '../../screens/admin/admin_finance.dart';
+import '../../screens/admin/receipt_lookup.dart';
+import '../../screens/admin/admin_broadcast.dart';
+import '../../screens/auth/email_verify.dart';
+import '../../screens/customer/submit_review.dart';
+import '../../screens/hotel_owner/manage_room_availability.dart';
 import '../../models/hotel_models.dart';
 import '../../models/room_models.dart';
 
@@ -184,6 +195,57 @@ class AppRouter {
       GoRoute(
         path: '/support/ticket/:id',
         builder: (context, state) => TicketDetailsScreen(ticketId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/location-browse',
+        builder: (context, state) => const LocationBrowseScreen(),
+      ),
+      GoRoute(
+        path: '/online-checkin/:bookingId',
+        builder: (context, state) => OnlineCheckinScreen(bookingId: int.parse(state.pathParameters['bookingId']!)),
+      ),
+      GoRoute(
+        path: '/admin/manage-locations',
+        builder: (context, state) => const ManageLocationsScreen(),
+      ),
+      GoRoute(
+        path: '/admin/audit',
+        builder: (context, state) => const AuditLogsScreen(),
+      ),
+      GoRoute(
+        path: '/admin/reports',
+        builder: (context, state) => const AdminPlatformReportsScreen(),
+      ),
+      GoRoute(
+        path: '/admin/broadcast',
+        builder: (context, state) => const AdminBroadcastScreen(),
+      ),
+      GoRoute(
+        path: '/admin/finance',
+        builder: (context, state) => const AdminFinanceScreen(),
+      ),
+      GoRoute(
+        path: '/admin/receipt-lookup',
+        builder: (context, state) => const ReceiptLookupScreen(),
+      ),
+      GoRoute(
+        path: '/verify-email',
+        builder: (context, state) => const EmailVerifyScreen(),
+      ),
+      GoRoute(
+        path: '/submit-review',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return SubmitReviewScreen(hotelId: extra['hotelId'], hotelName: extra['hotelName']);
+        },
+      ),
+      GoRoute(
+        path: '/owner/manage-room-availability/:hotelId',
+        builder: (context, state) => ManageRoomAvailabilityScreen(hotelId: int.parse(state.pathParameters['hotelId']!)),
       ),
     ],
   );

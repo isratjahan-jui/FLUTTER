@@ -8,6 +8,7 @@ import '../../models/room_models.dart';
 import '../../providers/food_provider.dart';
 import '../../providers/extra_service_provider.dart';
 import '../../providers/coupon_provider.dart';
+import '../../providers/deals_provider.dart';
 import 'package:go_router/go_router.dart';
 
 class BookingCheckoutScreen extends StatefulWidget {
@@ -34,6 +35,7 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<FoodProvider>().fetchHotelMenu(widget.hotel.id);
       context.read<ExtraServiceProvider>().fetchHotelCatalog(widget.hotel.id);
+      context.read<DealsProvider>().fetchHotelDeals(widget.hotel.id);
       context.read<CouponProvider>().clearCoupon();
     });
   }
@@ -55,22 +57,26 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
       roomIds: [widget.room.id],
     );
 
-    if (bookingId != null && mounted) {
+    if (!context.mounted) return;
+    if (bookingId != null) {
       // Add Food Items
       if (_selectedFoodIds.isNotEmpty) {
         await context.read<FoodProvider>().addFoodToBooking(bookingId, _selectedFoodIds);
+        if (!context.mounted) return;
       }
       // Add Extra Services
       for (var serviceId in _selectedServiceIds) {
         await context.read<ExtraServiceProvider>().addServiceToBooking(bookingId, serviceId);
+        if (!context.mounted) return;
       }
 
       // Initiate Payment
       final paymentUrl = await bookingProvider.initiatePayment(bookingId);
-      if (paymentUrl != null && mounted) {
+      if (!context.mounted) return;
+      if (paymentUrl != null) {
         context.push('/payment-gateway', extra: paymentUrl);
       }
-    } else if (mounted) {
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(bookingProvider.error ?? 'Booking failed')));
     }
   }
@@ -170,13 +176,25 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
 
   Widget _buildPriceBreakdown(BuildContext context) {
     final couponProvider = context.watch<CouponProvider>();
+    final dealsProvider = context.watch<DealsProvider>();
+    
     final days = _rangeEnd!.difference(_rangeStart!).inDays;
     final baseTotal = widget.room.pricePerNight * (days > 0 ? days : 1);
     
-    double discount = 0;
-    if (couponProvider.appliedCoupon != null) {
-      discount = couponProvider.appliedCoupon!.calculateDiscount(baseTotal);
+    // 1. Calculate Deal Discount
+    double dealDiscount = 0;
+    if (dealsProvider.deals.isNotEmpty) {
+      // Pick best deal (highest discount)
+      dealDiscount = dealsProvider.deals.map((d) => d.calculateDiscount(baseTotal)).reduce((a, b) => a > b ? a : b);
     }
+
+    // 2. Calculate Coupon Discount (on top of deal or base?) Usually on base or remainder.
+    double couponDiscount = 0;
+    if (couponProvider.appliedCoupon != null) {
+      couponDiscount = couponProvider.appliedCoupon!.calculateDiscount(baseTotal - dealDiscount);
+    }
+
+    final total = baseTotal - dealDiscount - couponDiscount;
 
     return Column(
       children: [
@@ -184,12 +202,20 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [const Text('Base Price:'), Text('BDT $baseTotal')],
         ),
-        if (discount > 0)
+        if (dealDiscount > 0)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Discount:', style: TextStyle(color: Colors.red)),
-              Text('- BDT $discount', style: const TextStyle(color: Colors.red)),
+              const Text('Deal Discount:', style: TextStyle(color: Colors.green)),
+              Text('- BDT $dealDiscount', style: const TextStyle(color: Colors.green)),
+            ],
+          ),
+        if (couponDiscount > 0)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Coupon Discount:', style: TextStyle(color: Colors.red)),
+              Text('- BDT $couponDiscount', style: const TextStyle(color: Colors.red)),
             ],
           ),
         const Divider(),
@@ -197,7 +223,7 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Text('Total:', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            Text('BDT ${baseTotal - discount}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.blue)),
+            Text('BDT $total', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.blue)),
           ],
         ),
       ],
@@ -218,11 +244,14 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
           value: _selectedFoodIds.contains(item.id),
           onChanged: (bool? value) {
             setState(() {
-              if (value!) _selectedFoodIds.add(item.id);
-              else _selectedFoodIds.remove(item.id);
+              if (value!) {
+                _selectedFoodIds.add(item.id);
+              } else {
+                _selectedFoodIds.remove(item.id);
+              }
             });
           },
-        )).toList(),
+        )),
       ],
     );
   }
@@ -241,11 +270,14 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
           value: _selectedServiceIds.contains(service.id),
           onChanged: (bool? value) {
             setState(() {
-              if (value!) _selectedServiceIds.add(service.id);
-              else _selectedServiceIds.remove(service.id);
+              if (value!) {
+                _selectedServiceIds.add(service.id);
+              } else {
+                _selectedServiceIds.remove(service.id);
+              }
             });
           },
-        )).toList(),
+        )),
       ],
     );
   }

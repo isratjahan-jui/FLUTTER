@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/booking_provider.dart';
-import '../../providers/invoice_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 
@@ -64,6 +63,31 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                                   label: const Text('Invoice'),
                                   onPressed: () => context.push('/invoice/${booking.id}'),
                                 ),
+                                if (booking.status.name == 'CONFIRMED')
+                                  TextButton.icon(
+                                    icon: const Icon(Icons.app_registration),
+                                    label: const Text('Online Check-in'),
+                                    onPressed: () => context.push('/online-checkin/${booking.id}'),
+                                  ),
+                                if (booking.status.name == 'CHECKED_OUT')
+                                  TextButton.icon(
+                                    icon: const Icon(Icons.rate_review),
+                                    label: const Text('Submit Review'),
+                                    onPressed: () => context.push('/submit-review', extra: {
+                                      'hotelId': booking.hotelId,
+                                      'hotelName': booking.hotelName ?? 'Hotel',
+                                    }),
+                                  ),
+                                if (booking.status.name == 'PENDING' || booking.status.name == 'CONFIRMED')
+                                  TextButton(
+                                    onPressed: () => _handleCancel(booking.id),
+                                    child: const Text('Cancel Booking', style: TextStyle(color: Colors.red)),
+                                  ),
+                                if (booking.status.name == 'CANCELLED' || booking.status.name == 'EXPIRED')
+                                  ElevatedButton(
+                                    onPressed: () => _handleRebook(booking.id),
+                                    child: const Text('Rebook Stay'),
+                                  ),
                               ],
                             ),
                           ),
@@ -81,6 +105,28 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
       case 'CANCELLED': return Colors.red;
       case 'PENDING': return Colors.orange;
       default: return Colors.black;
+    }
+  }
+
+  Future<void> _handleCancel(int bookingId) async {
+    final success = await context.read<BookingProvider>().cancelBooking(bookingId);
+    if (success && mounted) {
+      final userId = context.read<AuthProvider>().user?.id;
+      context.read<BookingProvider>().fetchCustomerBookings(userId!);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Booking cancelled successfully')));
+    }
+  }
+
+  Future<void> _handleRebook(int bookingId) async {
+    // Picking tomorrow as a default for rebook in this simplified flow
+    final DateTime start = DateTime.now().add(const Duration(days: 1));
+    final DateTime end = DateTime.now().add(const Duration(days: 2));
+    
+    final success = await context.read<BookingProvider>().rebook(bookingId, start, end);
+    if (success && mounted) {
+      final userId = context.read<AuthProvider>().user?.id;
+      context.read<BookingProvider>().fetchCustomerBookings(userId!);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Rebooked for tomorrow!')));
     }
   }
 }
