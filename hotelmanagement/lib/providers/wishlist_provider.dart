@@ -29,9 +29,16 @@ class WishlistProvider with ChangeNotifier {
     }
   }
 
-  Future<bool> checkIfExists(int hotelId) async {
+  Future<bool> checkIfExists(int hotelId, {int? customerId}) async {
     try {
-      final response = await _dioClient.get('${ApiEndpoints.apiPrefix}/wishlists/exists/hotel/$hotelId');
+      // Backend: GET /exists/customer?customerId=&hotelId= (returns Boolean)
+      final response = await _dioClient.get(
+        '${ApiEndpoints.apiPrefix}/wishlists/exists/customer',
+        queryParameters: {
+          if (customerId != null) 'customerId': customerId,
+          'hotelId': hotelId,
+        },
+      );
       return response.data == true;
     } catch (e) {
       return false;
@@ -40,11 +47,17 @@ class WishlistProvider with ChangeNotifier {
 
   Future<bool> toggleWishlist(int hotelId, int customerId) async {
     try {
-      final exists = await checkIfExists(hotelId);
+      final exists = await checkIfExists(hotelId, customerId: customerId);
       if (exists) {
-        // Find wishlist ID and delete
-        // In real API, DELETE might take hotelId directly or we find ID first
-        await _dioClient.delete('${ApiEndpoints.apiPrefix}/wishlists/hotel/$hotelId');
+        // Backend DELETE is /{wishlistId} — resolve id from the loaded list
+        var match = _wishlist.where((w) => w.hotelId == hotelId).toList();
+        if (match.isEmpty) {
+          // List not loaded yet (wishlist screen never opened) — load then retry
+          await fetchWishlist(customerId);
+          match = _wishlist.where((w) => w.hotelId == hotelId).toList();
+        }
+        if (match.isEmpty) return false;
+        await _dioClient.delete('${ApiEndpoints.apiPrefix}/wishlists/${match.first.id}');
       } else {
         await _dioClient.post('${ApiEndpoints.apiPrefix}/wishlists', data: {
           'hotelId': hotelId,

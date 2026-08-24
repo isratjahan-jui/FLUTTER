@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../core/api/dio_client.dart';
 import '../core/api/api_endpoints.dart';
@@ -48,12 +49,27 @@ class InvoiceProvider with ChangeNotifier {
 
   Future<void> downloadAndPrintPdf(int invoiceId) async {
     try {
-      final response = await _dioClient.get('${ApiEndpoints.apiPrefix}/invoices/$invoiceId/pdf');
-      // Assuming backend returns binary data for PDF
-      final Uint8List pdfData = Uint8List.fromList(response.data);
+      // Binary PDF — must request raw bytes, otherwise Dio's JSON decoder mangles it
+      final response = await _dioClient.get(
+        '${ApiEndpoints.apiPrefix}/invoices/$invoiceId/pdf',
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final Uint8List pdfData = Uint8List.fromList(
+        (response.data as List).map((b) => (b as int) & 0xff).toList(),
+      );
       await Printing.layoutPdf(onLayout: (_) => pdfData);
     } catch (e) {
       debugPrint('Error printing PDF: $e');
+    }
+  }
+
+  /// Fetch invoices for one booking (GET /api/invoices/booking/{bookingId}).
+  Future<List<Invoice>> fetchBookingInvoices(int bookingId) async {
+    try {
+      final response = await _dioClient.get('${ApiEndpoints.apiPrefix}/invoices/booking/$bookingId');
+      return (response.data as List).map((e) => Invoice.fromJson(e)).toList();
+    } catch (e) {
+      return [];
     }
   }
 }

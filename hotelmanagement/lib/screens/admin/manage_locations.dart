@@ -11,6 +11,7 @@ class ManageLocationsScreen extends StatefulWidget {
 
 class _ManageLocationsScreenState extends State<ManageLocationsScreen> {
   final _nameController = TextEditingController();
+  final _cityController = TextEditingController();
   String _selectedType = 'DIVISION';
   int? _parentId;
 
@@ -32,6 +33,10 @@ class _ManageLocationsScreenState extends State<ManageLocationsScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(controller: _nameController, decoration: const InputDecoration(labelText: 'Name')),
+              TextField(
+                controller: _cityController,
+                decoration: const InputDecoration(labelText: 'City (required)'),
+              ),
               DropdownButtonFormField<String>(
                 initialValue: _selectedType,
                 items: ['DIVISION', 'DISTRICT', 'UPAZILA', 'PLACE'].map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
@@ -49,17 +54,31 @@ class _ManageLocationsScreenState extends State<ManageLocationsScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              final success = await context.read<LocationProvider>().addLocation(_nameController.text, _selectedType, _parentId);
-              if (!context.mounted) return;
-              if (success) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Location added!')));
-              }
-            },
-            child: const Text('Add'),
-          ),
+            ElevatedButton(
+              onPressed: () async {
+                if (_nameController.text.trim().isEmpty || _cityController.text.trim().isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Name and City are required')),
+                  );
+                  return;
+                }
+                final success = await context.read<LocationProvider>().addLocation(
+                  name: _nameController.text.trim(),
+                  city: _cityController.text.trim(),
+                  type: _selectedType,
+                  parentId: _parentId,
+                );
+                if (!context.mounted) return;
+                if (success) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Location added!')));
+                  await context.read<LocationProvider>().fetchDivisions();
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to add location')));
+                }
+              },
+              child: const Text('Add'),
+            ),
         ],
       ),
     );

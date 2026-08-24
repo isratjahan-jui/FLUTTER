@@ -12,17 +12,36 @@ class ManageFacilitiesScreen extends StatefulWidget {
 
 class _ManageFacilitiesScreenState extends State<ManageFacilitiesScreen> {
   final List<String> _commonFacilities = [
-    'WiFi', 'Swimming Pool', 'Parking', 'Gym', 'Restaurant', 
+    'WiFi', 'Swimming Pool', 'Parking', 'Gym', 'Restaurant',
     'Air Conditioning', 'Room Service', 'Spa', 'Laundry'
   ];
-  
+
+  final Set<String> _selected = {};
+  bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<FacilityProvider>().fetchHotelFacilities(widget.hotelId);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await context.read<FacilityProvider>().fetchHotelFacilities(widget.hotelId);
+      if (!mounted) return;
+      // Pre-select whatever is already saved on the server
+      setState(() {
+        for (final f in context.read<FacilityProvider>().hotelFacilities) {
+          _selected.add(f.name);
+        }
+      });
     });
+  }
+
+  Future<void> _save() async {
+    setState(() => _isSaving = true);
+    final success = await context.read<FacilityProvider>().saveSelection(widget.hotelId, _selected.toList());
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(success ? 'Amenities saved' : (context.read<FacilityProvider>().error ?? 'Failed to save'))),
+    );
   }
 
   @override
@@ -31,41 +50,42 @@ class _ManageFacilitiesScreenState extends State<ManageFacilitiesScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Manage Amenities')),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            const Text('Select facilities available at your hotel:', 
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 20),
-            Expanded(
-              child: Wrap(
-                spacing: 8.0,
-                runSpacing: 8.0,
-                children: _commonFacilities.map((name) {
-                  final isSelected = facilityProvider.hotelFacilities.any((f) => f.name == name);
-                  return FilterChip(
-                    label: Text(name),
-                    selected: isSelected,
-                    onSelected: (bool selected) {
-                      // Note: In real app, we would use IDs from /api/facilities master list
-                      // For now, let's assume we toggle by name if ID isn't known
-                    },
-                  );
-                }).toList(),
+      body: facilityProvider.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                  const Text('Select facilities available at your hotel:',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 20),
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8.0,
+                      runSpacing: 8.0,
+                      children: _commonFacilities.map((name) {
+                        return FilterChip(
+                          label: Text(name),
+                          selected: _selected.contains(name),
+                          onSelected: (bool selected) {
+                            setState(() {
+                              selected ? _selected.add(name) : _selected.remove(name);
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: _isSaving ? null : _save,
+                    child: _isSaving
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Text('Save Selection'),
+                  )
+                ],
               ),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                // Example bulk save logic
-                // facilityProvider.bulkSaveFacilities(widget.hotelId, _selectedIds);
-              },
-              child: const Text('Save Selection'),
-            )
-          ],
-        ),
-      ),
     );
   }
 }

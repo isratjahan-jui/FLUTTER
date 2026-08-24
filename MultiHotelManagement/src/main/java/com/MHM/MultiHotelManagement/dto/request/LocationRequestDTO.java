@@ -10,4 +10,6 @@ public class LocationRequestDTO {
     private String district;
     private String division;
     private String upazila;
+    private String locationType;
+    private Long parentId;
 }

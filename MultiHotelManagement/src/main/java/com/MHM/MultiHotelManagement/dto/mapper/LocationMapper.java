@@ -19,6 +19,8 @@ public class LocationMapper {
         dto.setDistrict(location.getDistrict());
         dto.setDivision(location.getDivision());
         dto.setUpazila(location.getUpazila());
+        dto.setLocationType(location.getLocationType());
+        dto.setParentId(location.getParent() != null ? location.getParent().getId() : null);
         dto.setCreatedAt(location.getCreatedAt());
 
         dto.setTotalHotels(
@@ -73,6 +75,7 @@ public class LocationMapper {
         location.setDistrict(dto.getDistrict());
         location.setDivision(dto.getDivision());
         location.setUpazila(dto.getUpazila());
+        location.setLocationType(dto.getLocationType());
         return location;
     }
 }

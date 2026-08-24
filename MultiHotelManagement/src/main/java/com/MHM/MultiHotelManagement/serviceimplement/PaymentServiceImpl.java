@@ -191,8 +191,10 @@ public class PaymentServiceImpl implements PaymentService {
                 auditTrailService.logAction("COMMISSION_CREATED", "Commission", saved.getId(),
                         "Commission auto-created for payment " + saved.getId(), "SYSTEM");
 
-                // Credit owner's net earnings (after commission cut) to their wallet
-                if (commission != null && commission.getHotelOwnerEarnings() != null
+                // Credit owner's net earnings — idempotent via ownerWalletCredited flag
+                // (also covers the legacy path if it is ever invoked with PAID status)
+                if (!Boolean.TRUE.equals(saved.getOwnerWalletCredited())
+                        && commission != null && commission.getHotelOwnerEarnings() != null
                         && commission.getHotelOwnerEarnings().compareTo(BigDecimal.ZERO) > 0
                         && booking.getHotel() != null && booking.getHotel().getOwner() != null
                         && booking.getHotel().getOwner().getUser() != null) {
@@ -203,6 +205,8 @@ public class PaymentServiceImpl implements PaymentService {
                             "Earnings from Booking #" + booking.getId() + " (Payment ID: " + saved.getId() + ")",
                             booking.getId()
                     );
+                    saved.setOwnerWalletCredited(true);
+                    paymentRepository.save(saved);
                     log.info("Owner wallet credited for payment {}", saved.getId());
                 }
             } catch (Exception e) {

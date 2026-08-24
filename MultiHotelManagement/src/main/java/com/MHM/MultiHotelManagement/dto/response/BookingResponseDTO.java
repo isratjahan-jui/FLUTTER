@@ -27,6 +27,7 @@ public class BookingResponseDTO {
     private Date cancellationDeadline;
     private String cancellationPolicyText;
     private BigDecimal extraCharges;
+    private String extraChargeNote;
     private String phone;
     private List<String> foodItems;
     private List<ExtraServiceResponseDTO> extraServices;

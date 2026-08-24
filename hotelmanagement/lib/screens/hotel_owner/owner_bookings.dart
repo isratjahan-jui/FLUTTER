@@ -62,27 +62,14 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                                     style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
                                     child: const Text('Check-in'),
                                   ),
-                                if (booking.status.name == 'CHECKED_IN')
-                                  ElevatedButton(
-                                    onPressed: () => _handleExpressCheckout(booking.id),
-                                    style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white),
-                                    child: const Text('Exp. Check-out'),
-                                  ),
                                 if (booking.status.name == 'PENDING' || booking.status.name == 'CONFIRMED')
                                   TextButton(
                                     onPressed: () => _handleNoShow(booking.id),
                                     child: const Text('No Show', style: TextStyle(color: Colors.orange)),
                                   ),
-                                if (booking.status.name != 'CANCELLED' && booking.status.name != 'CHECKED_OUT')
-                                  TextButton(
-                                    onPressed: () => _handleCancel(booking.id),
-                                    child: const Text('Cancel', style: TextStyle(color: Colors.red)),
-                                  ),
-                                if (booking.status.name == 'CANCELLED' || booking.status.name == 'EXPIRED')
-                                  ElevatedButton(
-                                    onPressed: () => _handleRebook(booking.id),
-                                    child: const Text('Rebook'),
-                                  ),
+                                // Cancel / Rebook / Express Check-out removed:
+                                // backend allows only ADMIN+CUSTOMER for these
+                                // (BookingController @PreAuthorize) — owner calls got 403.
                                 ElevatedButton(
                                   onPressed: () => _showExtraChargeDialog(booking.id),
                                   child: const Text('+ Extra Charge'),
@@ -109,41 +96,12 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
     }
   }
 
-  Future<void> _handleExpressCheckout(int bookingId) async {
-    final success = await context.read<BookingProvider>().expressCheckout(bookingId);
-    if (!context.mounted) return;
-    if (success) {
-      _loadBookings();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Guest checked out (Express)')));
-    }
-  }
-
   Future<void> _handleNoShow(int bookingId) async {
     final success = await context.read<BookingProvider>().markNoShow(bookingId);
     if (!context.mounted) return;
     if (success) {
       _loadBookings();
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Marked as No-Show')));
-    }
-  }
-
-  Future<void> _handleCancel(int bookingId) async {
-    final success = await context.read<BookingProvider>().cancelBooking(bookingId);
-    if (!context.mounted) return;
-    if (success) {
-      _loadBookings();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Booking cancelled')));
-    }
-  }
-
-  Future<void> _handleRebook(int bookingId) async {
-    // For rebook, we need to pick new dates. This is a simplified version.
-    final DateTime now = DateTime.now();
-    final success = await context.read<BookingProvider>().rebook(bookingId, now, now.add(const Duration(days: 1)));
-    if (!context.mounted) return;
-    if (success) {
-      _loadBookings();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Booking rebooked for tomorrow')));
     }
   }
 

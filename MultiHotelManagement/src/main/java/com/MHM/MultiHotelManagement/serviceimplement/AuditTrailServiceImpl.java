@@ -43,6 +43,14 @@ public class AuditTrailServiceImpl implements AuditTrailService {
                 .stream().map(this::toDTO).collect(Collectors.toList());
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<AuditTrailResponseDTO> getAllAuditLogs() {
+        return auditTrailRepository.findAll(org.springframework.data.domain.Sort.by(
+                        org.springframework.data.domain.Sort.Direction.DESC, "createdAt"))
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
     private AuditTrailResponseDTO toDTO(AuditTrail trail) {
         AuditTrailResponseDTO dto = new AuditTrailResponseDTO();
         dto.setId(trail.getId());

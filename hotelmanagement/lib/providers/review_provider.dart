@@ -48,7 +48,8 @@ class ReviewProvider with ChangeNotifier {
 
   Future<bool> replyToReview(int reviewId, String reply) async {
     try {
-      await _dioClient.put('${ApiEndpoints.apiPrefix}/reviews/$reviewId/reply', data: reply);
+      // Backend ReviewController.reply reads Map<String,String> key "reply"
+      await _dioClient.put('${ApiEndpoints.apiPrefix}/reviews/$reviewId/reply', data: {'reply': reply});
       return true;
     } catch (e) {
       return false;

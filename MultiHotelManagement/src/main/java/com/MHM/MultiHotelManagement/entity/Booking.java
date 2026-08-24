@@ -57,6 +57,9 @@ public class Booking {
     // Extra charges added by hotel (food, minibar, damages)
     private BigDecimal extraCharges = BigDecimal.ZERO;
 
+    // Reason/description for the latest extra charge (nullable)
+    private String extraChargeNote;
+
     private BigDecimal discountAmount = BigDecimal.ZERO;
     private BigDecimal taxAmount = BigDecimal.ZERO;
     private BigDecimal netAmount = BigDecimal.ZERO;

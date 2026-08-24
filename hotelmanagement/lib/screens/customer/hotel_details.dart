@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/hotel_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/api/api_endpoints.dart';
+import '../../core/api/dio_client.dart';
 import '../../providers/facility_provider.dart';
 import '../../providers/gallery_provider.dart';
 import '../../providers/food_provider.dart';
@@ -19,6 +20,8 @@ class HotelDetailsScreen extends StatefulWidget {
 }
 
 class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
+  Map<String, dynamic>? _hotelDetails;
+
   @override
   void initState() {
     super.initState();
@@ -27,7 +30,67 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
       context.read<FacilityProvider>().fetchHotelFacilities(widget.hotelId);
       context.read<GalleryProvider>().fetchHotelGallery(widget.hotelId);
       context.read<FoodProvider>().fetchHotelMenu(widget.hotelId);
+      _loadHotelDetails();
     });
+  }
+
+  Future<void> _loadHotelDetails() async {
+    try {
+      // Public endpoint: GET /api/hotel-details/hotel/{hotelId}
+      final response = await DioClient().get('${ApiEndpoints.apiPrefix}/hotel-details/hotel/${widget.hotelId}');
+      if (!mounted) return;
+      setState(() => _hotelDetails = response.data as Map<String, dynamic>?);
+    } catch (e) {
+      // Details are optional enrichment — silently skip on failure
+    }
+  }
+
+  Widget? _buildPoliciesSection() {
+    final d = _hotelDetails;
+    if (d == null) return null;
+    String? v(String key) {
+      final value = d[key];
+      return (value == null || value.toString().trim().isEmpty) ? null : value.toString();
+    }
+
+    final rows = <Widget>[];
+    void addRow(String label, String? value) {
+      if (value != null) {
+        rows.add(Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 130, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
+              Expanded(child: Text(value)),
+            ],
+          ),
+        ));
+      }
+    }
+
+    addRow('Check-in', v('checkInTime'));
+    addRow('Check-out', v('checkOutTime'));
+    addRow('Cancellation', v('cancellationPolicy'));
+    addRow('Pet policy', v('petPolicy'));
+    addRow('Smoking', v('smokingPolicy'));
+    addRow('Children', v('childPolicy'));
+    addRow('Languages', v('languages'));
+    addRow('Nearby', v('nearbyAttractions'));
+    addRow('Contact', v('contactPhone'));
+
+    if (rows.isEmpty) return null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Hotel Policies',
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        ...rows,
+      ],
+    );
   }
 
   @override
@@ -86,6 +149,12 @@ class _HotelDetailsScreenState extends State<HotelDetailsScreen> {
                     const SizedBox(height: 24),
                     _buildFacilitySection(context),
                     const SizedBox(height: 24),
+                    ...[
+                      if (_buildPoliciesSection() != null) ...[
+                        _buildPoliciesSection()!,
+                        const SizedBox(height: 24),
+                      ],
+                    ],
                     Text(
                       'Available Rooms',
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),

@@ -13,6 +13,7 @@ class _AdminBroadcastScreenState extends State<AdminBroadcastScreen> {
   final _titleController = TextEditingController();
   final _messageController = TextEditingController();
   bool _isPromotional = false;
+  String _targetRole = 'CUSTOMER';
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +44,15 @@ class _AdminBroadcastScreenState extends State<AdminBroadcastScreen> {
               value: _isPromotional,
               onChanged: (v) => setState(() => _isPromotional = v),
             ),
+            if (!_isPromotional)
+              DropdownButtonFormField<String>(
+                initialValue: _targetRole,
+                items: ['CUSTOMER', 'HOTEL_OWNER', 'ADMIN']
+                    .map((r) => DropdownMenuItem(value: r, child: Text('Broadcast to $r')))
+                    .toList(),
+                onChanged: (v) => setState(() => _targetRole = v!),
+                decoration: const InputDecoration(labelText: 'Target role'),
+              ),
             const Spacer(),
             SizedBox(
               width: double.infinity,
@@ -52,9 +62,9 @@ class _AdminBroadcastScreenState extends State<AdminBroadcastScreen> {
                   final msg = _messageController.text;
                   if (title.isEmpty || msg.isEmpty) return;
 
-                  final success = _isPromotional 
+                  final success = _isPromotional
                       ? await np.promotionalNotification(title, msg)
-                      : await np.broadcastNotification(title, msg);
+                      : await np.broadcastNotification(title, msg, role: _targetRole);
 
                   if (!mounted) return;
 

@@ -11,4 +11,6 @@ public interface AuditTrailService {
     List<AuditTrailResponseDTO> getAuditLogByEntity(String entityType, Long entityId);
 
     List<AuditTrailResponseDTO> getAuditLogByEntityId(Long entityId);
+
+    List<AuditTrailResponseDTO> getAllAuditLogs();
 }

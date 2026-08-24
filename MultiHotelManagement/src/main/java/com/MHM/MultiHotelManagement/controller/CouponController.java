@@ -39,6 +39,12 @@ public class CouponController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/{id}/activate")
+    public ResponseEntity<Void> activate(@PathVariable Long id) {
+        couponService.activateCoupon(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/code/{code}")
     public ResponseEntity<CouponResponseDTO> getByCode(@PathVariable String code) {
         return ResponseEntity.ok(couponService.getCouponByCode(code));

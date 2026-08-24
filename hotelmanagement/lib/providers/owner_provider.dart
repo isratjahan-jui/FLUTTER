@@ -69,7 +69,8 @@ class OwnerProvider with ChangeNotifier {
 
   Future<bool> updateBookingStatus(int bookingId, String status) async {
     try {
-      await _dioClient.patch('${ApiEndpoints.bookings}/$bookingId/status', data: status);
+      // Backend: PATCH /{id}/status with @RequestParam String status
+      await _dioClient.patch('${ApiEndpoints.bookings}/$bookingId/status?status=$status');
       return true;
     } catch (e) {
       return false;

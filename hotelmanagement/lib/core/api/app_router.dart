@@ -34,6 +34,8 @@ import '../../screens/shared/ticket_details.dart';
 import '../../screens/shared/profile_screen.dart';
 import '../../screens/customer/location_browse.dart';
 import '../../screens/customer/online_checkin.dart';
+import '../../screens/customer/my_checkins.dart';
+import '../../screens/customer/my_payments.dart';
 import '../../screens/admin/manage_locations.dart';
 import '../../screens/admin/audit_logs.dart';
 import '../../screens/admin/platform_reports.dart';
@@ -63,6 +65,17 @@ class AppRouter {
         if (role == UserRole.ADMIN) return '/admin';
         if (role == UserRole.HOTEL_OWNER) return '/owner';
         return '/customer';
+      }
+
+      // Per-role route guard: admin screens are ADMIN-only, owner screens are
+      // OWNER-only. Customer-flow routes stay open to any authenticated role.
+      final loc = state.matchedLocation;
+      final role = authProvider.user?.role;
+      if (loc.startsWith('/admin') && role != UserRole.ADMIN) {
+        return role == UserRole.HOTEL_OWNER ? '/owner' : '/customer';
+      }
+      if (loc.startsWith('/owner') && role != UserRole.HOTEL_OWNER) {
+        return role == UserRole.ADMIN ? '/admin' : '/customer';
       }
 
       return null;
@@ -207,6 +220,14 @@ class AppRouter {
       GoRoute(
         path: '/online-checkin/:bookingId',
         builder: (context, state) => OnlineCheckinScreen(bookingId: int.parse(state.pathParameters['bookingId']!)),
+      ),
+      GoRoute(
+        path: '/my-checkins',
+        builder: (context, state) => const MyCheckInsScreen(),
+      ),
+      GoRoute(
+        path: '/my-payments',
+        builder: (context, state) => const MyPaymentsScreen(),
       ),
       GoRoute(
         path: '/admin/manage-locations',

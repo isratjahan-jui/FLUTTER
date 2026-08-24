@@ -55,6 +55,13 @@ public class LocationServiceImpl implements LocationService {
         // Entity তৈরি করো
         Location location = LocationMapper.toEntity(dto);
 
+        // Optional parent link (B7 hierarchy)
+        if (dto.getParentId() != null) {
+            location.setParent(locationRepo.findById(dto.getParentId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Parent location not found with id: " + dto.getParentId())));
+        }
+
         // Image upload
         if (image != null && !image.isEmpty()) {
             location.setLocationImage(
@@ -120,6 +127,26 @@ public class LocationServiceImpl implements LocationService {
                 .collect(Collectors.toList());
     }
 
+    // ── Get by Type (DIVISION / DISTRICT / UPAZILA / PLACE) ─────
+    @Override
+    @Transactional(readOnly = true)
+    public List<LocationResponseDTO> getByType(String locationType) {
+        return locationRepo.findByLocationTypeIgnoreCase(locationType)
+                .stream()
+                .map(LocationMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    // ── Get Child Locations ──────────────────────────────────────
+    @Override
+    @Transactional(readOnly = true)
+    public List<LocationResponseDTO> getByParent(Long parentId) {
+        return locationRepo.findByParent_Id(parentId)
+                .stream()
+                .map(LocationMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+
     // ── Search ───────────────────────────────────────────────────
     @Override
     @Transactional(readOnly = true)
@@ -168,6 +195,14 @@ public class LocationServiceImpl implements LocationService {
 
         if (dto.getUpazila() != null)
             location.setUpazila(dto.getUpazila());
+
+        if (dto.getLocationType() != null)
+            location.setLocationType(dto.getLocationType());
+
+        if (dto.getParentId() != null)
+            location.setParent(locationRepo.findById(dto.getParentId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Parent location not found with id: " + dto.getParentId())));
 
         // Image update
         if (image != null && !image.isEmpty()) {

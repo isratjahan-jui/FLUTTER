@@ -15,6 +15,8 @@ public class LocationResponseDTO {
     private String district;
     private String division;
     private String upazila;
+    private String locationType;
+    private Long parentId;
 
     private Integer totalHotels;
     private LocalDateTime createdAt;

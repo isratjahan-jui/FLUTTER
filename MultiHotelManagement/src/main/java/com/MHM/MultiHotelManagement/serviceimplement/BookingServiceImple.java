@@ -171,13 +171,22 @@ public class BookingServiceImple implements BookingService {
         BigDecimal roomTotal = BigDecimal.valueOf(room.getPricePerNight())
                 .multiply(BigDecimal.valueOf(dto.getNumberOfRooms()))
                 .multiply(BigDecimal.valueOf(numberOfNights));
-        BigDecimal discount = roomTotal.multiply(dto.getDiscountRate())
+        BigDecimal effectiveDiscountRate = dto.getDiscountRate() != null
+                ? dto.getDiscountRate()
+                : BigDecimal.ZERO;
+        BigDecimal discount = roomTotal.multiply(effectiveDiscountRate)
                 .divide(BigDecimal.valueOf(100), RoundingMode.HALF_UP);
+
+        // Optional FLAT deal discount (FIXED_AMOUNT deals)
+        BigDecimal flatDealDiscount = dto.getDealDiscountAmount() != null
+                ? dto.getDealDiscountAmount()
+                : BigDecimal.ZERO;
 
         // Apply an optional coupon on top of any booking-level discount rate
         BigDecimal couponDiscount = applyCoupon(dto.getCouponCode(), dto.getHotelId(), roomTotal);
 
-        BigDecimal totalAmount = roomTotal.subtract(discount).subtract(couponDiscount).max(BigDecimal.ZERO);
+        BigDecimal totalAmount = roomTotal.subtract(discount).subtract(flatDealDiscount)
+                .subtract(couponDiscount).max(BigDecimal.ZERO);
         booking.setTotalPrice(roomTotal);
         booking.setTotalAmount(totalAmount);
         booking.setDueAmount(totalAmount.subtract(dto.getAdvanceAmount()));
@@ -222,9 +231,14 @@ public class BookingServiceImple implements BookingService {
         BigDecimal finalTotal = booking.getTotalAmount();
         BigDecimal discountRate = booking.getDiscountRate() != null ? booking.getDiscountRate() : BigDecimal.ZERO;
         BigDecimal discountAmt = finalTotal.multiply(discountRate).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-        BigDecimal taxAmt = finalTotal.subtract(discountAmt).multiply(BigDecimal.valueOf(0.15)).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal netAmt = finalTotal.add(taxAmt).subtract(discountAmt);
-        booking.setDiscountAmount(discountAmt);
+        // Record the flat deal portion together with the percent part so invoices
+        // show the full discount that was actually applied to totalAmount.
+        BigDecimal totalDiscountAmt = discountAmt.add(
+                dto.getDealDiscountAmount() != null ? dto.getDealDiscountAmount() : BigDecimal.ZERO);
+        BigDecimal taxBase = finalTotal.subtract(totalDiscountAmt).max(BigDecimal.ZERO);
+        BigDecimal taxAmt = taxBase.multiply(BigDecimal.valueOf(0.15)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal netAmt = finalTotal.add(taxAmt).subtract(totalDiscountAmt);
+        booking.setDiscountAmount(totalDiscountAmt);
         booking.setTaxAmount(taxAmt);
         booking.setNetAmount(netAmt);
 
@@ -656,13 +670,16 @@ public class BookingServiceImple implements BookingService {
 
     @Override
     @Transactional
-    public BookingResponseDTO addExtraCharges(Long bookingId, double amount) {
+    public BookingResponseDTO addExtraCharges(Long bookingId, double amount, String note) {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new EntityNotFoundException("Booking not found"));
         ownershipGuard.verifyHotelOwnership(booking.getHotel());
 
         BigDecimal extraCharge = BigDecimal.valueOf(amount);
         booking.setExtraCharges(booking.getExtraCharges().add(extraCharge));
+        if (note != null && !note.isBlank()) {
+            booking.setExtraChargeNote(note.trim());
+        }
         booking.setDueAmount(booking.getDueAmount().add(extraCharge));
         booking.setTotalAmount(booking.getTotalAmount().add(extraCharge));
         Booking updated = bookingRepository.save(booking);

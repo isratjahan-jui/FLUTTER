@@ -5,6 +5,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/booking_provider.dart';
 import '../../models/hotel_models.dart';
 import '../../models/room_models.dart';
+import '../../models/deal_model.dart';
 import '../../providers/food_provider.dart';
 import '../../providers/extra_service_provider.dart';
 import '../../providers/coupon_provider.dart';
@@ -48,13 +49,32 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
 
     final authProvider = context.read<AuthProvider>();
     final bookingProvider = context.read<BookingProvider>();
+    final couponProvider = context.read<CouponProvider>();
+    final dealsProvider = context.read<DealsProvider>();
+
+    // Map deals onto backend BookingRequestDTO fields:
+    // PERCENTAGE -> discountRate, FIXED_AMOUNT -> dealDiscountAmount.
+    double bestDealPercent = 0;
+    double bestFlatDeal = 0;
+    for (final deal in dealsProvider.deals) {
+      if (!_dealAppliesToRoom(deal)) continue;
+      if (deal.type == DealType.PERCENTAGE && deal.value > bestDealPercent) {
+        bestDealPercent = deal.value;
+      }
+      if (deal.type == DealType.FIXED_AMOUNT && deal.value > bestFlatDeal) {
+        bestFlatDeal = deal.value;
+      }
+    }
 
     final bookingId = await bookingProvider.createBooking(
       customerId: authProvider.user!.id,
       hotelId: widget.hotel.id,
+      roomId: widget.room.id,
       checkIn: _rangeStart!,
       checkOut: _rangeEnd!,
-      roomIds: [widget.room.id],
+      couponCode: couponProvider.appliedCoupon?.code,
+      discountRate: bestDealPercent > 0 ? bestDealPercent : null,
+      dealDiscountAmount: bestFlatDeal > 0 ? bestFlatDeal : null,
     );
 
     if (!context.mounted) return;
@@ -174,27 +194,42 @@ class _BookingCheckoutScreenState extends State<BookingCheckoutScreen> {
     );
   }
 
+  bool _dealAppliesToRoom(Deal deal) {
+    if (deal.hotelId != null && deal.hotelId != widget.hotel.id) return false;
+    if (deal.roomId != null && deal.roomId != widget.room.id) return false;
+    return true;
+  }
+
   Widget _buildPriceBreakdown(BuildContext context) {
     final couponProvider = context.watch<CouponProvider>();
     final dealsProvider = context.watch<DealsProvider>();
-    
+
     final days = _rangeEnd!.difference(_rangeStart!).inDays;
     final baseTotal = widget.room.pricePerNight * (days > 0 ? days : 1);
-    
-    // 1. Calculate Deal Discount
-    double dealDiscount = 0;
-    if (dealsProvider.deals.isNotEmpty) {
-      // Pick best deal (highest discount)
-      dealDiscount = dealsProvider.deals.map((d) => d.calculateDiscount(baseTotal)).reduce((a, b) => a > b ? a : b);
-    }
 
-    // 2. Calculate Coupon Discount (on top of deal or base?) Usually on base or remainder.
+    // Mirrors backend BookingServiceImple.createBooking exactly:
+    // discountRate% off roomTotal + flat dealDiscountAmount, then coupon on
+    // full roomTotal, floored at zero.
+    double dealPercent = 0;
+    double flatDeal = 0;
+    for (final deal in dealsProvider.deals) {
+      if (!_dealAppliesToRoom(deal)) continue;
+      if (deal.type == DealType.PERCENTAGE && deal.value > dealPercent) {
+        dealPercent = deal.value;
+      }
+      if (deal.type == DealType.FIXED_AMOUNT && deal.value > flatDeal) {
+        flatDeal = deal.value;
+      }
+    }
+    final double dealDiscount = baseTotal * (dealPercent / 100) + flatDeal;
+
     double couponDiscount = 0;
     if (couponProvider.appliedCoupon != null) {
-      couponDiscount = couponProvider.appliedCoupon!.calculateDiscount(baseTotal - dealDiscount);
+      couponDiscount = couponProvider.appliedCoupon!.calculateDiscount(baseTotal);
+      if (couponDiscount > baseTotal) couponDiscount = baseTotal;
     }
 
-    final total = baseTotal - dealDiscount - couponDiscount;
+    final total = (baseTotal - dealDiscount - couponDiscount).clamp(0.0, double.infinity);
 
     return Column(
       children: [

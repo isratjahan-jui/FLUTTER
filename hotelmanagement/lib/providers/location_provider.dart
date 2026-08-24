@@ -1,4 +1,8 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:http_parser/http_parser.dart';
 import '../core/api/dio_client.dart';
 import '../core/api/api_endpoints.dart';
 import '../models/hotel_models.dart';
@@ -69,13 +73,26 @@ class LocationProvider with ChangeNotifier {
     }
   }
 
-  Future<bool> addLocation(String name, String type, int? parentId) async {
+  Future<bool> addLocation({
+    required String name,
+    required String city,
+    required String type,
+    int? parentId,
+  }) async {
     try {
-      await _dioClient.post('${ApiEndpoints.apiPrefix}/locations', data: {
-        'name': name,
-        'locationType': type,
-        'parentId': parentId,
+      // Backend expects multipart with @RequestPart("data") LocationRequestDTO
+      final formData = FormData.fromMap({
+        'data': MultipartFile.fromString(
+          jsonEncode({
+            'locationName': name,
+            'city': city,
+            'locationType': type,
+            if (parentId != null) 'parentId': parentId,
+          }),
+          contentType: MediaType('application', 'json'),
+        ),
       });
+      await _dioClient.postMultipart('${ApiEndpoints.apiPrefix}/locations', formData);
       return true;
     } catch (e) {
       return false;

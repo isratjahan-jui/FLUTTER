@@ -99,6 +99,15 @@ public class CouponServiceImpl implements CouponService {
     }
 
     @Override
+    @Transactional
+    public void activateCoupon(Long id) {
+        Coupon coupon = couponRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Coupon not found"));
+        coupon.setActive(true);
+        couponRepository.save(coupon);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public CouponResponseDTO getCouponByCode(String code) {
         Coupon coupon = couponRepository.findValidByCode(code, LocalDateTime.now());

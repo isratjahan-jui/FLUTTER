@@ -60,6 +60,16 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             ),
           ),
           IconButton(
+            icon: const Icon(Icons.fact_check_outlined),
+            tooltip: 'My Check-in / Check-out',
+            onPressed: () => context.push('/my-checkins'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.payments_outlined),
+            tooltip: 'Payment History',
+            onPressed: () => context.push('/my-payments'),
+          ),
+          IconButton(
             icon: const Icon(Icons.help_outline),
             onPressed: () => context.push('/support'),
           ),

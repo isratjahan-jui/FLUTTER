@@ -82,7 +82,8 @@ class ExtraServiceProvider with ChangeNotifier {
 
   Future<bool> updateServiceStatus(int serviceId, String status, int bookingId) async {
     try {
-      await _dioClient.patch('${ApiEndpoints.apiPrefix}/extra-services/$serviceId/status', data: status);
+      // Backend: PATCH /{id}/status with @RequestParam String status
+      await _dioClient.patch('${ApiEndpoints.apiPrefix}/extra-services/$serviceId/status?status=$status');
       await fetchBookingServices(bookingId);
       return true;
     } catch (e) {

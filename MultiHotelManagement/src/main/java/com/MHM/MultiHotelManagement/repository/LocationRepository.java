@@ -16,6 +16,10 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
 
     List<Location> findByCity(String city);
 
+    List<Location> findByLocationTypeIgnoreCase(String locationType);
+
+    List<Location> findByParent_Id(Long parentId);
+
     Optional<Location> findByLocationName(String locationName);
 
     Boolean existsByCity(String city);

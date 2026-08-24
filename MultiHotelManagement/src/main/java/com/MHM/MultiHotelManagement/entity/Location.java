@@ -35,6 +35,14 @@ public class Location {
 
     private String upazila;
 
+    // Hierarchy support (nullable — legacy rows have no type/parent)
+    private String locationType;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id")
+    @JsonIgnore
+    private Location parent;
+
     // Location ↔ Hotel (One-to-Many)
     @JsonIgnore
     @OneToMany(mappedBy = "location", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)

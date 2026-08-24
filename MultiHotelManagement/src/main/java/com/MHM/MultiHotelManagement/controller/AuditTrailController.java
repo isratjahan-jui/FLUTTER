@@ -41,4 +41,10 @@ public class AuditTrailController {
             @PathVariable Long entityId) {
         return ResponseEntity.ok(auditTrailService.getAuditLogByEntityId(entityId));
     }
+
+    @GetMapping("/all")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<AuditTrailResponseDTO>> getAllAuditLogs() {
+        return ResponseEntity.ok(auditTrailService.getAllAuditLogs());
+    }
 }

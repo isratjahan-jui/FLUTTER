@@ -43,6 +43,12 @@ public class AdminController {
         return ResponseEntity.ok(adminService.getAllAdmins());
     }
 
+    // ✅ Get all platform users (any role) for the admin user-management screen
+    @GetMapping("/users/all")
+    public ResponseEntity<List<java.util.Map<String, Object>>> getAllUsers() {
+        return ResponseEntity.ok(adminService.getAllUsers());
+    }
+
     // ✅ Save new admin
     @PostMapping
     public ResponseEntity<AdminDTO> saveAdmin(@RequestBody AdminRequestDTO dto) {

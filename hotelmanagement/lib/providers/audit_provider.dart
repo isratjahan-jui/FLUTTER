@@ -20,13 +20,30 @@ class AuditLog {
   });
 
   factory AuditLog.fromJson(Map<String, dynamic> json) {
+    // Backend sends "createdAt" (LocalDateTime — ISO string or [y,m,d,...] array)
+    DateTime? parseTimestamp(dynamic v) {
+      if (v is List && v.length >= 3) {
+        return DateTime(
+          v[0].toInt(),
+          v[1].toInt(),
+          v[2].toInt(),
+          v.length > 3 ? v[3].toInt() : 0,
+          v.length > 4 ? v[4].toInt() : 0,
+        );
+      }
+      if (v is String && v.isNotEmpty) return DateTime.tryParse(v);
+      return null;
+    }
+
     return AuditLog(
-      id: json['id'],
+      id: json['id'] ?? 0,
       entityType: json['entityType'] ?? '',
       entityId: json['entityId'] ?? 0,
       action: json['action'] ?? '',
       performedBy: json['performedBy'] ?? 'System',
-      timestamp: DateTime.parse(json['timestamp'] ?? DateTime.now().toIso8601String()),
+      timestamp: parseTimestamp(json['createdAt']) ??
+          parseTimestamp(json['timestamp']) ??
+          DateTime.now(),
     );
   }
 }

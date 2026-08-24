@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../core/api/dio_client.dart';
 import '../core/api/api_endpoints.dart';
 import '../models/booking_models.dart';
@@ -41,32 +42,47 @@ class BookingProvider with ChangeNotifier {
   Future<int?> createBooking({
     required int customerId,
     required int hotelId,
+    required int roomId,
     required DateTime checkIn,
     required DateTime checkOut,
-    required List<int> roomIds,
+    int numberOfRooms = 1,
+    int totalGuests = 1,
+    String? couponCode,
+    double? discountRate,
+    double? dealDiscountAmount,
   }) async {
     _isLoading = true;
     notifyListeners();
 
     try {
-      // First create the booking
+      // Backend BookingRequestDTO expects yyyy-MM-dd (@JsonFormat) — not ISO8601
+      final DateFormat dateFormat = DateFormat('yyyy-MM-dd');
+
       final bookingResponse = await _dioClient.post(
         ApiEndpoints.bookings,
         data: {
           'customerId': customerId,
           'hotelId': hotelId,
-          'checkInDate': checkIn.toIso8601String(),
-          'checkOutDate': checkOut.toIso8601String(),
-          'status': 'PENDING',
+          'roomId': roomId,
+          'checkInDate': dateFormat.format(checkIn),
+          'checkOutDate': dateFormat.format(checkOut),
+          'numberOfRooms': numberOfRooms,
+          'totalGuests': totalGuests,
+          'advanceAmount': 0,
+          if (couponCode != null && couponCode.isNotEmpty) 'couponCode': couponCode,
+          if (discountRate != null) 'discountRate': discountRate,
+          if (dealDiscountAmount != null) 'dealDiscountAmount': dealDiscountAmount,
         },
       );
 
       final int bookingId = bookingResponse.data['id'];
 
-      // Then add rooms to booking
+      // Keep the booking-room join rows in sync with the room attached above
       await _dioClient.post(
         '${ApiEndpoints.apiPrefix}/booking-rooms/multiple',
-        data: roomIds.map((id) => {'bookingId': bookingId, 'roomId': id}).toList(),
+        data: [
+          {'bookingId': bookingId, 'roomId': roomId},
+        ],
       );
 
       _isLoading = false;
@@ -119,7 +135,16 @@ class BookingProvider with ChangeNotifier {
 
   Future<bool> addExtraCharges(int bookingId, double amount, String note) async {
     try {
-      await _dioClient.patch('${ApiEndpoints.bookings}/$bookingId/extra-charges', data: {'amount': amount, 'note': note});
+      // Backend: PATCH /{id}/extra-charges with @RequestParam double amount
+      // + optional @RequestParam note (persisted to bookings.extra_charge_note)
+      final uri = Uri(
+        path: '${ApiEndpoints.bookings}/$bookingId/extra-charges',
+        queryParameters: {
+          'amount': amount.toString(),
+          if (note.trim().isNotEmpty) 'note': note.trim(),
+        },
+      );
+      await _dioClient.patch(uri.toString());
       return true;
     } catch (e) {
       return false;
@@ -135,11 +160,28 @@ class BookingProvider with ChangeNotifier {
     }
   }
 
-  Future<bool> rebook(int bookingId, DateTime checkIn, DateTime checkOut) async {
+  Future<bool> rebook({
+    required int bookingId,
+    required int customerId,
+    required DateTime checkIn,
+    required DateTime checkOut,
+  }) async {
     try {
+      // Backend rebook expects a FULL BookingRequestDTO (@NotNull customerId/
+      // hotelId/roomId), so fetch the original booking first and rebuild it.
+      final details = await _dioClient.get('${ApiEndpoints.apiPrefix}/bookings/$bookingId');
+      final data = details.data as Map<String, dynamic>;
+      final DateFormat dateFormat = DateFormat('yyyy-MM-dd');
+
       await _dioClient.post('${ApiEndpoints.bookings}/$bookingId/rebook', data: {
-        'checkInDate': checkIn.toIso8601String(),
-        'checkOutDate': checkOut.toIso8601String(),
+        'customerId': customerId,
+        'hotelId': data['hotelId'],
+        'roomId': data['roomId'],
+        'checkInDate': dateFormat.format(checkIn),
+        'checkOutDate': dateFormat.format(checkOut),
+        'numberOfRooms': (data['numberOfRooms'] as num?)?.toInt() ?? 1,
+        'totalGuests': (data['totalGuests'] as num?)?.toInt() ?? 1,
+        'advanceAmount': 0,
       });
       return true;
     } catch (e) {

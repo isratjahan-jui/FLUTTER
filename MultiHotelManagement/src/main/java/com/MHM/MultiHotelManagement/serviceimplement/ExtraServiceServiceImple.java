@@ -59,6 +59,17 @@ public class ExtraServiceServiceImple implements ExtraServiceService {
     }
 
     @Override
+    @Transactional
+    public ExtraServiceResponseDTO updateServiceStatus(Long id, String status) {
+        ExtraService existing = extraServiceRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("ExtraService not found"));
+        ownershipGuard.verifyBookingAccess(existing.getBooking());
+        existing.setServiceStatus(ServiceStatus.valueOf(status));
+        ExtraService updated = extraServiceRepository.save(existing);
+        return ExtraServiceMapper.toResponseDTO(updated);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public ExtraServiceResponseDTO getExtraServiceById(Long id) {
         ExtraService service = extraServiceRepository.findById(id)

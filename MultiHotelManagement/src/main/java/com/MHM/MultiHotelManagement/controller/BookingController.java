@@ -125,8 +125,9 @@ public class BookingController {
     @PreAuthorize("hasAnyRole('ADMIN', 'HOTEL_OWNER')")
     public ResponseEntity<BookingResponseDTO> addExtraCharges(
             @PathVariable Long id,
-            @RequestParam double amount) {
-        return ResponseEntity.ok(bookingService.addExtraCharges(id, amount));
+            @RequestParam double amount,
+            @RequestParam(required = false) String note) {
+        return ResponseEntity.ok(bookingService.addExtraCharges(id, amount, note));
     }
 
     @PostMapping("/{id}/cancel")

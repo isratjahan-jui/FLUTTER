@@ -65,6 +65,22 @@ public class AdminServiceImple implements AdminService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<java.util.Map<String, Object>> getAllUsers() {
+        return userRepository.findAll().stream()
+                .map(u -> {
+                    java.util.Map<String, Object> m = new java.util.HashMap<>();
+                    m.put("id", u.getId());
+                    m.put("name", u.getName());
+                    m.put("email", u.getEmail());
+                    m.put("phone", u.getPhone());
+                    m.put("role", u.getRole() != null ? u.getRole().name() : null);
+                    return m;
+                })
+                .toList();
+    }
+
+    @Override
     @Transactional
     public AdminDTO saveAdmin(AdminRequestDTO dto) {
         User user = userRepository.findById(dto.getUserId())

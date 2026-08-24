@@ -121,11 +121,17 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     // Picking tomorrow as a default for rebook in this simplified flow
     final DateTime start = DateTime.now().add(const Duration(days: 1));
     final DateTime end = DateTime.now().add(const Duration(days: 2));
-    
-    final success = await context.read<BookingProvider>().rebook(bookingId, start, end);
+    final userId = context.read<AuthProvider>().user?.id;
+    if (userId == null) return;
+
+    final success = await context.read<BookingProvider>().rebook(
+      bookingId: bookingId,
+      customerId: userId,
+      checkIn: start,
+      checkOut: end,
+    );
     if (success && mounted) {
-      final userId = context.read<AuthProvider>().user?.id;
-      context.read<BookingProvider>().fetchCustomerBookings(userId!);
+      context.read<BookingProvider>().fetchCustomerBookings(userId);
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Rebooked for tomorrow!')));
     }
   }

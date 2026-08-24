@@ -12,10 +12,12 @@ import com.MHM.MultiHotelManagement.exception.ResourceNotFoundException;
 import com.MHM.MultiHotelManagement.repository.BookingRepository;
 import com.MHM.MultiHotelManagement.repository.InvoiceRepository;
 import com.MHM.MultiHotelManagement.repository.PaymentRepository;
+import com.MHM.MultiHotelManagement.dto.response.CommissionResponseDTO;
 import com.MHM.MultiHotelManagement.service.AuditTrailService;
 import com.MHM.MultiHotelManagement.service.CommissionService;
 import com.MHM.MultiHotelManagement.service.ReceiptService;
 import com.MHM.MultiHotelManagement.service.SslCommerzService;
+import com.MHM.MultiHotelManagement.service.WalletService;
 import com.MHM.MultiHotelManagement.util.SslCommerzClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,6 +44,7 @@ public class SslCommerzServiceImpl implements SslCommerzService {
     private final ReceiptService receiptService;
     private final AuditTrailService auditTrailService;
     private final CommissionService commissionService;
+    private final WalletService walletService;
 
     @Override
     @Transactional
@@ -206,13 +209,39 @@ public class SslCommerzServiceImpl implements SslCommerzService {
             generateReceipt(payment);
 
             // Auto-create commission from successful payment
+            CommissionResponseDTO commission = null;
             try {
-                commissionService.createForPayment(payment, null);
+                commission = commissionService.createForPayment(payment, null);
                 log.info("Commission created for payment {}", payment.getId());
                 auditTrailService.logAction("COMMISSION_CREATED", "Commission", payment.getId(),
                         "Commission auto-created for payment " + payment.getId(), "SYSTEM");
             } catch (Exception e) {
                 log.error("Commission creation failed for payment {}: {}", payment.getId(), e.getMessage());
+            }
+            if (commission == null) {
+                try { commission = commissionService.getByPaymentId(payment.getId()); } catch (Exception ignored) {}
+            }
+            // Credit owner wallet — idempotent via ownerWalletCredited, uses net earnings
+            try {
+                if (!Boolean.TRUE.equals(payment.getOwnerWalletCredited())
+                        && commission != null && commission.getHotelOwnerEarnings() != null
+                        && commission.getHotelOwnerEarnings().compareTo(BigDecimal.ZERO) > 0
+                        && payment.getBooking() != null && payment.getBooking().getHotel() != null
+                        && payment.getBooking().getHotel().getOwner() != null
+                        && payment.getBooking().getHotel().getOwner().getUser() != null) {
+                    Long ownerUserId = payment.getBooking().getHotel().getOwner().getUser().getId();
+                    walletService.credit(
+                            ownerUserId,
+                            commission.getHotelOwnerEarnings(),
+                            "Earnings from Booking #" + payment.getBooking().getId() + " (Payment ID: " + payment.getId() + ")",
+                            payment.getBooking().getId()
+                    );
+                    payment.setOwnerWalletCredited(true);
+                    paymentRepository.save(payment);
+                    log.info("Owner wallet credited for SSL payment {}", payment.getId());
+                }
+            } catch (Exception e) {
+                log.error("Owner wallet credit failed for payment {}: {}", payment.getId(), e.getMessage());
             }
         } catch (Exception e) {
             log.error("Error processing SSLCommerz success for tran_id: {}", transactionId, e);
@@ -320,14 +349,40 @@ public class SslCommerzServiceImpl implements SslCommerzService {
         // Generate receipt
         generateReceipt(payment);
 
-        // Auto-create commission from successful payment
+        // Auto-create commission via IPN
+        CommissionResponseDTO commission = null;
         try {
-            commissionService.createForPayment(payment, null);
+            commission = commissionService.createForPayment(payment, null);
             log.info("Commission created via IPN for payment {}", payment.getId());
             auditTrailService.logAction("COMMISSION_CREATED", "Commission", payment.getId(),
                     "Commission auto-created via IPN for payment " + payment.getId(), "SYSTEM");
         } catch (Exception e) {
             log.error("Commission creation failed via IPN for payment {}: {}", payment.getId(), e.getMessage());
+        }
+        if (commission == null) {
+            try { commission = commissionService.getByPaymentId(payment.getId()); } catch (Exception ignored) {}
+        }
+        // Credit owner wallet — idempotent (same guard as success path)
+        try {
+            if (!Boolean.TRUE.equals(payment.getOwnerWalletCredited())
+                    && commission != null && commission.getHotelOwnerEarnings() != null
+                    && commission.getHotelOwnerEarnings().compareTo(BigDecimal.ZERO) > 0
+                    && payment.getBooking() != null && payment.getBooking().getHotel() != null
+                    && payment.getBooking().getHotel().getOwner() != null
+                    && payment.getBooking().getHotel().getOwner().getUser() != null) {
+                Long ownerUserId = payment.getBooking().getHotel().getOwner().getUser().getId();
+                walletService.credit(
+                        ownerUserId,
+                        commission.getHotelOwnerEarnings(),
+                        "Earnings from Booking #" + payment.getBooking().getId() + " (Payment ID: " + payment.getId() + ")",
+                        payment.getBooking().getId()
+                );
+                payment.setOwnerWalletCredited(true);
+                paymentRepository.save(payment);
+                log.info("Owner wallet credited via IPN for payment {}", payment.getId());
+            }
+        } catch (Exception e) {
+            log.error("Owner wallet credit failed via IPN for payment {}: {}", payment.getId(), e.getMessage());
         }
     }
 

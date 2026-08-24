@@ -12,6 +12,7 @@ public interface CouponService {
     CouponResponseDTO updateCoupon(Long id, CouponRequestDTO dto);
     void deleteCoupon(Long id);
     void deactivateCoupon(Long id);
+    void activateCoupon(Long id);
     CouponResponseDTO getCouponByCode(String code);
     CouponResponseDTO getCouponByCodeAndHotel(String code, Long hotelId);
     void redeemCoupon(String code, Long hotelId);

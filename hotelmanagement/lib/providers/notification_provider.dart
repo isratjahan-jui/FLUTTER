@@ -111,9 +111,13 @@ class NotificationProvider with ChangeNotifier {
     );
   }
 
-  Future<bool> broadcastNotification(String title, String message) async {
+  Future<bool> broadcastNotification(String title, String message, {String role = 'CUSTOMER'}) async {
     try {
-      await _dioClient.post('${ApiEndpoints.apiPrefix}/notifications/broadcast', data: {'title': title, 'message': message});
+      // Backend: @PostMapping("/broadcast") + @RequestParam Role role
+      await _dioClient.post(
+        '${ApiEndpoints.apiPrefix}/notifications/broadcast?role=$role',
+        data: {'title': title, 'message': message},
+      );
       return true;
     } catch (e) {
       return false;

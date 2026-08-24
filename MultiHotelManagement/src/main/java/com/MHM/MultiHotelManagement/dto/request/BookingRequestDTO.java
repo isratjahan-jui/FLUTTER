@@ -38,6 +38,10 @@ public class BookingRequestDTO {
     @DecimalMin(value = "0.0", message = "Discount rate cannot be negative")
     private BigDecimal discountRate;
 
+    // Optional FLAT deal discount (FIXED_AMOUNT deals), subtracted from room total
+    @DecimalMin(value = "0.0", message = "Deal discount cannot be negative")
+    private BigDecimal dealDiscountAmount;
+
     @DecimalMin(value = "0.0", message = "Advance amount cannot be negative")
     private BigDecimal advanceAmount;
 

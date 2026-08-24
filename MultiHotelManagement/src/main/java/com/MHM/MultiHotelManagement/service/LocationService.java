@@ -25,6 +25,10 @@ public interface LocationService {
 
     List<LocationResponseDTO> getByCity(String city);
 
+    List<LocationResponseDTO> getByType(String locationType);
+
+    List<LocationResponseDTO> getByParent(Long parentId);
+
     List<LocationResponseDTO> search(String keyword);
 
     List<LocationResponseDTO> getLocationsWithHotels();

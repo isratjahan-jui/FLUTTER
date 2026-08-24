@@ -26,7 +26,7 @@ public interface BookingService {
     List<BookingResponseDTO> getBookingsByOwner(Long ownerId);
     List<BookingResponseDTO> getAllBookings();
     BookingResponseDTO markNoShow(Long bookingId);
-    BookingResponseDTO addExtraCharges(Long bookingId, double amount);
+    BookingResponseDTO addExtraCharges(Long bookingId, double amount, String note);
     BookingResponseDTO cancelBooking(Long bookingId);
     BookingResponseDTO rebook(Long oldBookingId, BookingRequestDTO dto);
     List<CheckInCheckOutResponseDTO> getCheckInCheckOutDetails(Long customerId, int page, int size);

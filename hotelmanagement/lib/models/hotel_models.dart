@@ -58,7 +58,8 @@ class Facility {
   factory Facility.fromJson(Map<String, dynamic> json) {
     return Facility(
       id: json['id'],
-      name: json['name'],
+      // Backend FacilityResponseDTO field is "facilityName"
+      name: json['facilityName'] ?? json['name'],
       icon: json['icon'],
     );
   }
@@ -90,7 +91,8 @@ class Location {
   factory Location.fromJson(Map<String, dynamic> json) {
     return Location(
       id: json['id'],
-      name: json['name'],
+      // Backend LocationResponseDTO field is "locationName"
+      name: json['locationName'] ?? json['name'],
       type: json['locationType'] ?? 'Place',
     );
   }

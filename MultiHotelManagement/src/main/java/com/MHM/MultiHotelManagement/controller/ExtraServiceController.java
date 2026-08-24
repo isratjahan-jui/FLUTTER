@@ -30,6 +30,12 @@ public class ExtraServiceController {
         return ResponseEntity.ok(extraServiceService.updateExtraService(id, dto));
     }
 
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<ExtraServiceResponseDTO> updateServiceStatus(@PathVariable Long id,
+                                                                       @RequestParam String status) {
+        return ResponseEntity.ok(extraServiceService.updateServiceStatus(id, status));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ExtraServiceResponseDTO> getExtraServiceById(@PathVariable Long id) {
         return ResponseEntity.ok(extraServiceService.getExtraServiceById(id));

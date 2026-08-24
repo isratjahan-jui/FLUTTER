@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -63,7 +64,11 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.getUnreadByUserAndRole(userId, role));
     }
 
+    // ADMIN-only: platform-wide broadcast is a privileged action. The URL rule
+    // (/api/notifications/** = any role) is intentionally looser for user-facing
+    // read/mark-read endpoints; this method-level guard closes the hole.
     @PostMapping("/broadcast")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<NotificationResponseDTO>> broadcast(
             @RequestParam Role role,
             @RequestBody NotificationRequestDTO dto) {
@@ -72,6 +77,7 @@ public class NotificationController {
     }
 
     @PostMapping("/promotional")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> sendPromotional(@RequestBody NotificationRequestDTO dto) {
         notificationService.sendPromotionalNotification(dto.getMessage(), null);
         return ResponseEntity.status(HttpStatus.CREATED).build();

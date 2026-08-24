@@ -54,6 +54,11 @@ public class Payment {
     @Version
     private Long version;
 
+    // Idempotency flag for owner-wallet credit — prevents double-credit if
+    // SSLCommerz success + IPN both fire for the same transaction.
+    // Nullable in DB (existing rows = null → treated as not-credited).
+    private Boolean ownerWalletCredited = false;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

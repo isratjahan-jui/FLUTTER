@@ -78,6 +78,26 @@ public class LocationController {
         );
     }
 
+    // ── Get by Type (DIVISION / DISTRICT / UPAZILA / PLACE) ─────
+    @GetMapping("/type/{type}")
+    public ResponseEntity<List<LocationResponseDTO>> getByType(
+            @PathVariable String type
+    ) {
+        return ResponseEntity.ok(
+                locationService.getByType(type)
+        );
+    }
+
+    // ── Get Child Locations ──────────────────────────────────────
+    @GetMapping("/parent/{parentId}")
+    public ResponseEntity<List<LocationResponseDTO>> getByParent(
+            @PathVariable Long parentId
+    ) {
+        return ResponseEntity.ok(
+                locationService.getByParent(parentId)
+        );
+    }
+
     // ── Search ───────────────────────────────────────────────────
     @GetMapping("/search")
     public ResponseEntity<List<LocationResponseDTO>> search(

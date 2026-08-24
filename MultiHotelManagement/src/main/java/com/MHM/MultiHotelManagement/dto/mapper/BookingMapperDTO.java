@@ -55,6 +55,7 @@ public class BookingMapperDTO {
         response.setCancellationDeadline(booking.getCancellationDeadline());
         response.setCancellationPolicyText(booking.getCancellationPolicyText());
         response.setExtraCharges(booking.getExtraCharges());
+        response.setExtraChargeNote(booking.getExtraChargeNote());
         if (booking.getCustomer() != null) {
             response.setPhone(booking.getCustomer().getPhone());
         }

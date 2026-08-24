@@ -29,14 +29,23 @@ class FacilityProvider with ChangeNotifier {
     }
   }
 
-  Future<bool> bulkSaveFacilities(int hotelId, List<int> facilityIds) async {
+  /// Replace-all semantics: backend bulk endpoint takes List<FacilityRequestDTO>
+  /// ({hotelId, facilityName}) and appends rows, so wipe existing first to
+  /// avoid duplicates when the owner changes their selection.
+  Future<bool> saveSelection(int hotelId, List<String> facilityNames) async {
     _isLoading = true;
     notifyListeners();
     try {
-      await _dioClient.post('${ApiEndpoints.apiPrefix}/facilities/bulk/$hotelId', data: facilityIds);
+      await _dioClient.delete('${ApiEndpoints.apiPrefix}/facilities/hotel/$hotelId');
+      if (facilityNames.isNotEmpty) {
+        await _dioClient.post(
+          '${ApiEndpoints.apiPrefix}/facilities/bulk/$hotelId',
+          data: facilityNames
+              .map((n) => {'hotelId': hotelId, 'facilityName': n})
+              .toList(),
+        );
+      }
       await fetchHotelFacilities(hotelId);
-      _isLoading = false;
-      notifyListeners();
       return true;
     } catch (e) {
       _error = 'Failed to save facilities';
