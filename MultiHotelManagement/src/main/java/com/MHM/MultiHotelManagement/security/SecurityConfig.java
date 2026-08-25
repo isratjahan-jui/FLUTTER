@@ -220,7 +220,8 @@ public class SecurityConfig {
         CorsConfiguration strict = new CorsConfiguration();
         strict.setAllowedOrigins(List.of(
                 "http://localhost:4200",
-                "http://192.168.88.250:4200"
+                "http://192.168.88.250:4200",
+                "http://localhost:5000"
                 // add your real production frontend origin here
         ));
         strict.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
