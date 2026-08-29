@@ -22,8 +22,11 @@ class _OnlineCheckinControllerState extends State<OnlineCheckinController> {
     final picked = await ImagePicker().pickImage(source: ImageSource.camera);
     if (picked != null) {
       setState(() {
-        if (front) _nidFront = File(picked.path);
-        else _nidBack = File(picked.path);
+        if (front) {
+          _nidFront = File(picked.path);
+        } else {
+          _nidBack = File(picked.path);
+        }
       });
     }
   }
@@ -35,18 +38,28 @@ class _OnlineCheckinControllerState extends State<OnlineCheckinController> {
     }
 
     setState(() => _isSubmitting = true);
+    final bookingService = context.read<BookingService>();
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+
+    final f1 = await MultipartFile.fromFile(_nidFront!.path, filename: 'nid_front.jpg');
+    final f2 = await MultipartFile.fromFile(_nidBack!.path, filename: 'nid_back.jpg');
+
+    if (!mounted) return;
+
     final formData = FormData.fromMap({
-      'nidFront': await MultipartFile.fromFile(_nidFront!.path, filename: 'nid_front.jpg'),
-      'nidBack': await MultipartFile.fromFile(_nidBack!.path, filename: 'nid_back.jpg'),
+      'nidFront': f1,
+      'nidBack': f2,
     });
 
-    final success = await context.read<BookingService>().onlineCheckin(widget.bookingId, formData);
+    final success = await bookingService.onlineCheckin(widget.bookingId, formData);
+    
+    if (!mounted) return;
     setState(() => _isSubmitting = false);
 
-    if (!context.mounted) return;
     if (success) {
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Check-in submitted successfully!')));
+      navigator.pop();
+      messenger.showSnackBar(const SnackBar(content: Text('Check-in submitted successfully!')));
     }
   }
 

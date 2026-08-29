@@ -207,9 +207,9 @@ class _ManageCouponsControllerState extends State<ManageCouponsController> {
                   itemBuilder: (context, index) {
                     final coupon = _coupons[index];
                     final subtitle = StringBuffer(
-                      '${coupon.isPercentage ? '${coupon.discountPercent}%' : 'BDT ${coupon.discountAmount}'}',
+                      coupon.isPercentage ? '${coupon.discountPercent}%' : 'BDT ${coupon.discountAmount}',
                     );
-                    if (coupon.validUntil != null) subtitle.write(' · till ${coupon.validUntil.toString().split(' ')[0]}');
+                    subtitle.write(' · till ${coupon.validUntil.toString().split(' ')[0]}');
                     if (coupon.usageLimit != null) subtitle.write(' · used ${coupon.usedCount ?? 0}/${coupon.usageLimit}');
                     return ListTile(
                       title: Text(coupon.code),

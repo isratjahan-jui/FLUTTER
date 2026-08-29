@@ -52,8 +52,8 @@ class _InvoiceViewerControllerState extends State<InvoiceViewerController> {
                       margin: const EdgeInsets.only(bottom: 12),
                       child: ListTile(
                         leading: Icon(
-                          inv.status == 'PAID' ? Icons.receipt : Icons.pending_actions,
-                          color: inv.status == 'PAID' ? Colors.green : Colors.orange,
+                          inv.status == InvoiceStatus.PAID ? Icons.receipt : Icons.pending_actions,
+                          color: inv.status == InvoiceStatus.PAID ? Colors.green : Colors.orange,
                         ),
                         title: Text('${inv.invoiceNumber} · BDT ${inv.amount}'),
                         subtitle: Text(

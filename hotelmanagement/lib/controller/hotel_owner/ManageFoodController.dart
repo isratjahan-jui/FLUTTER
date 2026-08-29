@@ -47,7 +47,7 @@ class _ManageFoodControllerState extends State<ManageFoodController> {
               TextFormField(controller: _nameController, decoration: const InputDecoration(labelText: 'Name')),
               TextFormField(controller: _priceController, decoration: const InputDecoration(labelText: 'Price'), keyboardType: TextInputType.number),
               DropdownButtonFormField<String>(
-                initialValue: _selectedCategory,
+                value: _selectedCategory,
                 items: ['Breakfast', 'Lunch', 'Dinner', 'Drinks'].map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
                 onChanged: (v) => setState(() => _selectedCategory = v!),
                 decoration: const InputDecoration(labelText: 'Category'),

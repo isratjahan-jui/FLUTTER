@@ -3,9 +3,6 @@ import 'package:intl/intl.dart';
 import '../config/DioConfig.dart';
 import '../config/ApiEndpoints.dart';
 import '../model/Booking.dart';
-import '../model/BookingRoom.dart';
-import '../model/Hotel.dart';
-import '../model/Room.dart';
 
 class BookingService with ChangeNotifier {
   final DioConfig _dioClient = DioConfig();

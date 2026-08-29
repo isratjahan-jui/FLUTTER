@@ -1,5 +1,4 @@
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 import '../service/AuthService.dart';
 import '../model/User.dart';
 import '../controller/auth/LoginController.dart';
@@ -49,10 +48,10 @@ import '../model/Hotel.dart';
 import '../model/Room.dart';
 
 class AppRouterConfig {
-  static final GoRouter router = GoRouter(
+  static GoRouter createRouter(AuthService authService) => GoRouter(
+    refreshListenable: authService,
     initialLocation: '/',
     redirect: (context, state) {
-      final authService = context.read<AuthService>();
       final bool isAuthenticated = authService.isAuthenticated;
       final bool isLoggingIn = state.matchedLocation == '/login' || state.matchedLocation == '/register';
 
@@ -67,8 +66,6 @@ class AppRouterConfig {
         return '/customer';
       }
 
-      // Per-role route guard: admin screens are ADMIN-only, owner screens are
-      // OWNER-only. Customer-flow routes stay open to any authenticated role.
       final loc = state.matchedLocation;
       final role = authService.user?.role;
       if (loc.startsWith('/admin') && role != UserRole.ADMIN) {

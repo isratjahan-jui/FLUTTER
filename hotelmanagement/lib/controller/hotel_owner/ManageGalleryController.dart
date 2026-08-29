@@ -38,15 +38,18 @@ class _ManageGalleryControllerState extends State<ManageGalleryController> {
 
   Future<void> _handleUpload() async {
     if (_pickedImages.isEmpty) return;
-    final success = await context.read<GalleryService>().uploadMultipleImages(
+    final galleryService = context.read<GalleryService>();
+    final messenger = ScaffoldMessenger.of(context);
+    
+    final success = await galleryService.uploadMultipleImages(
       widget.hotelId,
       _pickedImages,
       _selectedCategory,
     );
     if (success) {
-      if (!context.mounted) return;
+      if (!mounted) return;
       setState(() => _pickedImages.clear());
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Gallery updated!')));
+      messenger.showSnackBar(const SnackBar(content: Text('Gallery updated!')));
     }
   }
 
@@ -64,7 +67,7 @@ class _ManageGalleryControllerState extends State<ManageGalleryController> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    initialValue: _selectedCategory,
+                    value: _selectedCategory,
                     items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
                     onChanged: (v) => setState(() => _selectedCategory = v!),
                     decoration: const InputDecoration(labelText: 'Category'),

@@ -38,7 +38,7 @@ class _ManageLocationsControllerState extends State<ManageLocationsController> {
                 decoration: const InputDecoration(labelText: 'City (required)'),
               ),
               DropdownButtonFormField<String>(
-                initialValue: _selectedType,
+                value: _selectedType,
                 items: ['DIVISION', 'DISTRICT', 'UPAZILA', 'PLACE'].map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
                 onChanged: (v) => setDialogState(() => _selectedType = v!),
                 decoration: const InputDecoration(labelText: 'Type'),
@@ -56,13 +56,17 @@ class _ManageLocationsControllerState extends State<ManageLocationsController> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
             ElevatedButton(
               onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final navigator = Navigator.of(context);
+                final locationService = context.read<LocationService>();
+
                 if (_nameController.text.trim().isEmpty || _cityController.text.trim().isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  messenger.showSnackBar(
                     const SnackBar(content: Text('Name and City are required')),
                   );
                   return;
                 }
-                final success = await context.read<LocationService>().addLocation(
+                final success = await locationService.addLocation(
                   name: _nameController.text.trim(),
                   city: _cityController.text.trim(),
                   type: _selectedType,
@@ -70,11 +74,11 @@ class _ManageLocationsControllerState extends State<ManageLocationsController> {
                 );
                 if (!context.mounted) return;
                 if (success) {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Location added!')));
-                  await context.read<LocationService>().fetchDivisions();
+                  navigator.pop();
+                  messenger.showSnackBar(const SnackBar(content: Text('Location added!')));
+                  await locationService.fetchDivisions();
                 } else {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to add location')));
+                  messenger.showSnackBar(const SnackBar(content: Text('Failed to add location')));
                 }
               },
               child: const Text('Add'),

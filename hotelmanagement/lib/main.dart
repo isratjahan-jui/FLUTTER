@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 import 'config/RouterConfig.dart' as app_router;
 import 'service/AuthService.dart';
 import 'service/HotelService.dart';
@@ -57,8 +58,23 @@ void main() {
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize the router once to maintain a stable navigation state.
+    // We use the AuthService instance to handle redirects via refreshListenable.
+    _router = app_router.AppRouterConfig.createRouter(context.read<AuthService>());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +88,7 @@ class MyApp extends StatelessWidget {
           filled: true,
         ),
       ),
-      routerConfig: app_router.AppRouterConfig.router,
+      routerConfig: _router,
       debugShowCheckedModeBanner: false,
     );
   }

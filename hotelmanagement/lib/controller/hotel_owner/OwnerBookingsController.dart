@@ -31,7 +31,6 @@ class _OwnerBookingsControllerState extends State<OwnerBookingsController> {
   @override
   Widget build(BuildContext context) {
     final ownerProvider = context.watch<OwnerService>();
-    final bookingProvider = context.watch<BookingService>();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Manage Bookings')),
@@ -88,20 +87,24 @@ class _OwnerBookingsControllerState extends State<OwnerBookingsController> {
   }
 
   Future<void> _updateStatus(int bookingId, String status) async {
-    final success = await context.read<OwnerService>().updateBookingStatus(bookingId, status);
-    if (!context.mounted) return;
+    final ownerService = context.read<OwnerService>();
+    final messenger = ScaffoldMessenger.of(context);
+    final success = await ownerService.updateBookingStatus(bookingId, status);
+    if (!mounted) return;
     if (success) {
       _loadBookings();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Status updated to $status')));
+      messenger.showSnackBar(SnackBar(content: Text('Status updated to $status')));
     }
   }
 
   Future<void> _handleNoShow(int bookingId) async {
-    final success = await context.read<BookingService>().markNoShow(bookingId);
-    if (!context.mounted) return;
+    final bookingService = context.read<BookingService>();
+    final messenger = ScaffoldMessenger.of(context);
+    final success = await bookingService.markNoShow(bookingId);
+    if (!mounted) return;
     if (success) {
       _loadBookings();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Marked as No-Show')));
+      messenger.showSnackBar(const SnackBar(content: Text('Marked as No-Show')));
     }
   }
 
@@ -124,10 +127,15 @@ class _OwnerBookingsControllerState extends State<OwnerBookingsController> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           ElevatedButton(
             onPressed: () async {
-              await context.read<BookingService>().addExtraCharges(bookingId, double.parse(_amountController.text), _noteController.text);
+              final bookingService = context.read<BookingService>();
+              final messenger = ScaffoldMessenger.of(context);
+              final navigator = Navigator.of(context);
+              
+              await bookingService.addExtraCharges(bookingId, double.parse(_amountController.text), _noteController.text);
+              
               if (!context.mounted) return;
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Extra charge added')));
+              navigator.pop();
+              messenger.showSnackBar(const SnackBar(content: Text('Extra charge added')));
             },
             child: const Text('Add'),
           ),

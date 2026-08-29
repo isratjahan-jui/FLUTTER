@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../service/AuthService.dart';
+import '../../model/User.dart';
 import 'ForgotPasswordController.dart';
 
 class LoginController extends StatefulWidget {
@@ -18,13 +19,20 @@ class _LoginControllerState extends State<LoginController> {
 
   Future<void> _handleLogin() async {
     if (_formKey.currentState!.validate()) {
-      final success = await context.read<AuthService>().login(
+      final authService = context.read<AuthService>();
+      final success = await authService.login(
             _emailController.text,
             _passwordController.text,
           );
       if (success && mounted) {
-        // Redirect is handled by RouterConfig's redirect logic if we use context.go
-        // But here we might need to manually trigger or just wait for the provider to update
+        final role = authService.user?.role;
+        if (role == UserRole.ADMIN) {
+          context.go('/admin');
+        } else if (role == UserRole.HOTEL_OWNER) {
+          context.go('/owner');
+        } else {
+          context.go('/customer');
+        }
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(context.read<AuthService>().error ?? 'Login failed')),

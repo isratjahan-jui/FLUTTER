@@ -51,6 +51,8 @@ class _BookingCheckoutControllerState extends State<BookingCheckoutController> {
     final bookingService = context.read<BookingService>();
     final couponService = context.read<CouponService>();
     final dealsService = context.read<DealsService>();
+    final foodService = context.read<FoodService>();
+    final extraServiceService = context.read<ExtraServiceService>();
 
     // Map deals onto backend BookingRequestDTO fields:
     // PERCENTAGE -> discountRate, FIXED_AMOUNT -> dealDiscountAmount.
@@ -77,26 +79,24 @@ class _BookingCheckoutControllerState extends State<BookingCheckoutController> {
       dealDiscountAmount: bestFlatDeal > 0 ? bestFlatDeal : null,
     );
 
-    if (!context.mounted) return;
     if (bookingId != null) {
       // Add Food Items
       if (_selectedFoodIds.isNotEmpty) {
-        await context.read<FoodService>().addFoodToBooking(bookingId, _selectedFoodIds);
-        if (!context.mounted) return;
+        await foodService.addFoodToBooking(bookingId, _selectedFoodIds);
       }
       // Add Extra Services
       for (var serviceId in _selectedServiceIds) {
-        await context.read<ExtraServiceService>().addServiceToBooking(bookingId, serviceId);
-        if (!context.mounted) return;
+        await extraServiceService.addServiceToBooking(bookingId, serviceId);
       }
 
       // Initiate Payment
       final paymentUrl = await bookingService.initiatePayment(bookingId);
-      if (!context.mounted) return;
+      if (!mounted) return;
       if (paymentUrl != null) {
         context.push('/payment-gateway', extra: paymentUrl);
       }
     } else {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(bookingService.error ?? 'Booking failed')));
     }
   }

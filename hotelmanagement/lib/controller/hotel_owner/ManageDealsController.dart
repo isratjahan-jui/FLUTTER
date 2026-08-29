@@ -56,7 +56,7 @@ class _ManageDealsControllerState extends State<ManageDealsController> {
                 TextField(controller: titleController, decoration: const InputDecoration(labelText: 'Title')),
                 TextField(controller: descriptionController, decoration: const InputDecoration(labelText: 'Description (optional)')),
                 DropdownButtonFormField<DealType>(
-                  initialValue: selectedType,
+                  value: selectedType,
                   items: DealType.values.map((t) => DropdownMenuItem(value: t, child: Text(t.name))).toList(),
                   onChanged: (v) => setDialogState(() => selectedType = v!),
                   decoration: const InputDecoration(labelText: 'Type'),

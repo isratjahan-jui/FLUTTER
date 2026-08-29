@@ -39,7 +39,7 @@ class _SupportCenterControllerState extends State<SupportCenterController> {
               TextField(controller: _subjectController, decoration: const InputDecoration(labelText: 'Subject')),
               TextField(controller: _messageController, decoration: const InputDecoration(labelText: 'Message'), maxLines: 3),
               DropdownButtonFormField<String>(
-                initialValue: _priority,
+                value: _priority,
                 items: ['LOW', 'MEDIUM', 'HIGH', 'URGENT'].map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
                 onChanged: (v) => _priority = v!,
                 decoration: const InputDecoration(labelText: 'Priority'),

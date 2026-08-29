@@ -46,7 +46,7 @@ class _AdminBroadcastControllerState extends State<AdminBroadcastController> {
             ),
             if (!_isPromotional)
               DropdownButtonFormField<String>(
-                initialValue: _targetRole,
+                value: _targetRole,
                 items: ['CUSTOMER', 'HOTEL_OWNER', 'ADMIN']
                     .map((r) => DropdownMenuItem(value: r, child: Text('Broadcast to $r')))
                     .toList(),
@@ -62,6 +62,7 @@ class _AdminBroadcastControllerState extends State<AdminBroadcastController> {
                   final msg = _messageController.text;
                   if (title.isEmpty || msg.isEmpty) return;
 
+                  final messenger = ScaffoldMessenger.of(context);
                   final success = _isPromotional
                       ? await np.promotionalNotification(title, msg)
                       : await np.broadcastNotification(title, msg, role: _targetRole);
@@ -71,7 +72,7 @@ class _AdminBroadcastControllerState extends State<AdminBroadcastController> {
                   if (success) {
                     _titleController.clear();
                     _messageController.clear();
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Notification sent successfully!')));
+                    messenger.showSnackBar(const SnackBar(content: Text('Notification sent successfully!')));
                   }
                 },
                 style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),

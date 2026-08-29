@@ -39,7 +39,7 @@ class _OwnerReportsControllerState extends State<OwnerReportsController> {
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: DropdownButtonFormField<String>(
-              initialValue: _selectedType,
+              value: _selectedType,
               items: _reportTypes.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
               onChanged: (v) {
                 setState(() => _selectedType = v!);

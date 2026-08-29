@@ -26,12 +26,13 @@ class _RegisterControllerState extends State<RegisterController> {
             phone: _phoneController.text,
             role: _selectedRole,
           );
-      if (success && mounted) {
+      if (!mounted) return;
+      if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Registration successful. Please login.')),
         );
         Navigator.pop(context);
-      } else if (mounted) {
+      } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(context.read<AuthService>().error ?? 'Registration failed')),
         );
@@ -74,7 +75,7 @@ class _RegisterControllerState extends State<RegisterController> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                initialValue: _selectedRole,
+                value: _selectedRole,
                 items: const [
                   DropdownMenuItem(value: 'CUSTOMER', child: Text('Customer')),
                   DropdownMenuItem(value: 'HOTEL_OWNER', child: Text('Hotel Owner')),

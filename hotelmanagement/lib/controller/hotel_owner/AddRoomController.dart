@@ -39,7 +39,8 @@ class _AddRoomControllerState extends State<AddRoomController> {
             image: _image,
           );
 
-      if (success && mounted) {
+      if (!mounted) return;
+      if (success) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Room added successfully!')));
       }
@@ -59,7 +60,7 @@ class _AddRoomControllerState extends State<AddRoomController> {
           child: Column(
             children: [
               DropdownButtonFormField<Hotel>(
-                initialValue: _selectedHotel,
+                value: _selectedHotel,
                 hint: const Text('Select Hotel'),
                 items: ownerProvider.ownerHotels.map((h) {
                   return DropdownMenuItem(value: h, child: Text(h.name));
@@ -87,7 +88,7 @@ class _AddRoomControllerState extends State<AddRoomController> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                initialValue: _selectedType,
+                value: _selectedType,
                 items: const [
                   DropdownMenuItem(value: 'SINGLE', child: Text('Single')),
                   DropdownMenuItem(value: 'DOUBLE', child: Text('Double')),

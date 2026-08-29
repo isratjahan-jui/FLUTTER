@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../service/LocationService.dart';
-import '../../model/Location.dart';
+import '../../model/Location.dart' as model;
 import '../../model/Hotel.dart';
 import '../shared/HotelCardController.dart';
 import 'package:go_router/go_router.dart';
@@ -14,9 +14,9 @@ class LocationBrowseController extends StatefulWidget {
 }
 
 class _LocationBrowseControllerState extends State<LocationBrowseController> {
-  Location? _selectedDivision;
-  Location? _selectedDistrict;
-  Location? _selectedUpazila;
+  model.Location? _selectedDivision;
+  model.Location? _selectedDistrict;
+  model.Location? _selectedUpazila;
   List<Hotel> _hotels = [];
   bool _isSearchingHotels = false;
 
@@ -66,8 +66,8 @@ class _LocationBrowseControllerState extends State<LocationBrowseController> {
                 padding: const EdgeInsets.all(12.0),
                 child: Column(
                   children: [
-                    DropdownButtonFormField<Location>(
-                      initialValue: _selectedDivision,
+                    DropdownButtonFormField<model.Location>(
+                      value: _selectedDivision,
                       hint: const Text('Select Division'),
                       items: locationService.divisions.map((d) => DropdownMenuItem(value: d, child: Text(d.name))).toList(),
                       onChanged: (v) {
@@ -81,8 +81,8 @@ class _LocationBrowseControllerState extends State<LocationBrowseController> {
                       },
                     ),
                     const SizedBox(height: 10),
-                    DropdownButtonFormField<Location>(
-                      initialValue: _selectedDistrict,
+                    DropdownButtonFormField<model.Location>(
+                      value: _selectedDistrict,
                       hint: const Text('Select District'),
                       items: locationService.districts.map((d) => DropdownMenuItem(value: d, child: Text(d.name))).toList(),
                       onChanged: _selectedDivision == null ? null : (v) {
@@ -95,8 +95,8 @@ class _LocationBrowseControllerState extends State<LocationBrowseController> {
                       },
                     ),
                     const SizedBox(height: 10),
-                    DropdownButtonFormField<Location>(
-                      initialValue: _selectedUpazila,
+                    DropdownButtonFormField<model.Location>(
+                      value: _selectedUpazila,
                       hint: const Text('Select Upazila'),
                       items: locationService.upazilas.map((u) => DropdownMenuItem(value: u, child: Text(u.name))).toList(),
                       onChanged: _selectedDistrict == null ? null : (v) {
