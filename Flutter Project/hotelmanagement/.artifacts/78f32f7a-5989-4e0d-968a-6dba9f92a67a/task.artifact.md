@@ -1,0 +1,7 @@
+- [x] Migrate `AuthService.dart` to `XFile` and adaptive `MultipartFile`
+- [x] Update `ProfileController.dart` for web image handling
+- [x] Migrate `FoodService.dart` and `GalleryService.dart` for web uploads
+- [x] Update `OwnerService.dart` and `HotelService.dart` (if needed)
+- [x] Update controllers: `AddHotelController`, `AddRoomController`, `ManageFoodController`, `ManageGalleryController`, `OnlineCheckinController`
+- [x] Remove `dart:io` imports where possible to avoid runtime errors on web
+- [x] Fix all `flutter analyze` warnings and unused imports
